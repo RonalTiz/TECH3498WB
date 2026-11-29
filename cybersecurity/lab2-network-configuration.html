@@ -140,13 +140,13 @@
       <h4 class="h5 fw-semibold mt-4">Lab A - Interface configuration and packet capture</h4>
       <div class="table-responsive"><table class="table table-bordered table-striped align-middle"><thead class="table-dark"><tr><th scope="col">Question or observation</th><th scope="col">Response</th></tr></thead><tbody>
         <tr><th scope="row">What IPv6 address and address types are assigned to the active interface?</th><td>The interface had a link-local address of <code>fe80::772c:397c:7e7e:de8d%8</code></tr>
-        <tr><th scope="row">What does the IPv6 loopback ping verify?</th><td>A successful ping to the computer's own IPv6 address verifies that IPv6 traffic can reach that local interface. Use the correct interface identifier or scope ID for a link-local address.</td></tr>
-        <tr><th scope="row">What changed after assigning the IPv6 address?</th><td>The interface output showed the added address <code>2001:db8:1234:5678::2</code>. I confirmed the configured address with the interface status command. Record the exact result and platform-specific command output from your run.</td></tr>
-        <tr><th scope="row">What did Wireshark show for the IPv6 ping?</th><td>With the correct interface selected and the <code>ipv6</code> display filter applied, I observed ICMPv6 Echo Request packets followed by Echo Reply packets. If no packets appeared, check the capture interface and filter.</td></tr>
-        <tr><th scope="row">What was the result after resetting or removing the temporary address?</th><td>After cleanup, the temporary address no longer appeared in the interface listing, and the original network configuration was restored. Verify this on the lab computer before reporting it.</td></tr>
-        <tr><th scope="row">Problems encountered and how they were resolved</th><td>The first capture showed no packets because I selected the wrong interface. I started a capture on the interface with the active address and repeated the ping. Replace this with the issue and fix that actually occurred.</td></tr>
+        <tr><th scope="row">What does the IPv6 loopback ping verify?</th><td>A successful ping to the computer's own IPv6 address verifies that IPv6 traffic can reach that local interface. </td></tr>
+        <tr><th scope="row">What changed after assigning the IPv6 address?</th><td>The interface output showed the added address <code>2001:db8:1234:5678::2</code>. I confirmed the configured address with the interface status command.I used the command <code>netsh interface ipv6 set address 8 2001:db8:1234:5678::2</code></td></tr>
+        <tr><th scope="row">What did Wireshark show for the IPv6 ping?</th><td>With the correct interface selected and the <code>ipv6</code> display filter applied, I observed ICMPv6 Echo Request packets followed by Echo Reply packets.</td></tr>
+        <tr><th scope="row">What was the result after resetting or removing the temporary address?</th><td>After cleanup, the temporary address no longer appeared in the interface listing, and the original network configuration was restored. </td></tr>
+        <tr><th scope="row">Problems encountered and how they were resolved</th><td>The first capture showed no packets because I selected the wrong interface. I used show network interfaces to find and select interface 8 </td></tr>
       </tbody></table></div>
-      <p class="small text-muted mt-4 mb-0">Use the operating-system commands that apply to your device. Record the original configuration before making changes, and confirm it is restored at the end of the exercise.</p>
+      
     </article>
     <div class="text-center mt-4"><a href="index.html" class="btn btn-outline-info">Back to cybersecurity topics</a></div>
   </div></section>
