@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 6: Steganography and Easter Eggs | TECH 3498</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous">
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../style.css">
+
+  <script src="../theme.js"></script>
+  <script src="../auth.js"></script>
+
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="../index.html">
+        <i class="bi bi-shield-check text-info fs-4"></i>
+        <span>TECH 3498<span class="text-info">.sec</span></span>
+      </a>
+
+      <button
+        class="navbar-toggler border-0"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarContent"
+        aria-controls="navbarContent"
+        aria-expanded="false"
+        aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-2 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link" href="../index.html">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="../about.html">About Me</a>
+          </li>
+          <li class="nav-item nav-tech-item">
+            <a class="nav-link" href="../technology.html">Technological Knowledge</a>
+          </li>
+          <li class="nav-item dropdown nav-cybersecurity-item"><a class="nav-link dropdown-toggle active text-info" href="index.html" role="button" data-bs-toggle="dropdown" aria-expanded="false">CyberSecurity</a><ul class="dropdown-menu dropdown-menu-end shadow"><li><a class="dropdown-item" href="index.html">All cybersecurity topics</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="lab6-steganography.html">Lab 6: Steganography and Easter Eggs</a></li><li><a class="dropdown-item" href="lab5-password-cracking.html">Lab 5: Password Cracking</a></li><li><a class="dropdown-item" href="lab4-port-scanning.html">Lab 4: Port Scanning and System Vulnerability</a></li><li><a class="dropdown-item" href="lab3-network-transport.html">Lab 3: Network Transport and Applications</a></li><li><a class="dropdown-item" href="lab2-network-configuration.html">Lab 2: Network Configuration and Connectivity</a></li></ul></li>
+          <li class="nav-item">
+  <a class="nav-link" href="../digital-user.html">Digital User</a>
+</li>
+
+          <li class="nav-item nav-security-item d-none">
+            <a class="nav-link text-warning fw-semibold" href="../Admin_section/security.html">
+              <i class="bi bi-shield-shaded me-1"></i>Security Control
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link btn btn-outline-info text-info px-3 ms-lg-2 py-1" href="#contact">
+              Contact
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-login-link" href="../leaderboard/index.html">
+              <i class="bi bi-trophy me-1" aria-hidden="true"></i>Leaderboard
+            </a>
+          </li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+            <button
+              class="btn btn-outline-warning btn-sm theme-toggle-btn d-flex align-items-center"
+              type="button">
+              <i class="bi bi-sun-fill text-warning me-1"></i>
+              <span class="theme-label">Light Theme</span>
+            </button>
+          </li>
+            <button class="btn btn-outline-warning btn-sm restore-appearance-btn d-flex align-items-center"
+                    type="button">
+              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+              Restore appearance
+            </button>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-section text-center">
+    <div class="container hero-content">
+      <div class="avatar-wrapper mb-4">
+        <div class="avatar-inner"><i class="bi bi-shield-lock-fill"></i></div>
+      </div>
+      <h1 class="display-5 fw-bold mb-2">Lab 6: Steganography and Easter Eggs</h1>
+      <p class="lead text-light opacity-75 mb-3 mx-auto" style="max-width: 760px;">Explore hidden data in media files, detection limits, and software Easter eggs.</p>
+    </div>
+  </header>
+<main><section class="py-5 bg-light" aria-labelledby="lab-heading"><div class="container py-4">
+<div class="dropdown mb-4"><button class="btn btn-outline-info dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Browse cybersecurity topics</button><ul class="dropdown-menu shadow"><li><a class="dropdown-item" href="index.html">All cybersecurity topics</a></li><li><a class="dropdown-item" href="lab6-steganography.html">Lab 6: Steganography and Easter Eggs</a></li><li><a class="dropdown-item" href="lab5-password-cracking.html">Lab 5: Password Cracking</a></li><li><a class="dropdown-item" href="lab4-port-scanning.html">Lab 4: Port Scanning and System Vulnerability</a></li><li><a class="dropdown-item" href="lab3-network-transport.html">Lab 3: Network Transport and Applications</a></li><li><a class="dropdown-item" href="lab2-network-configuration.html">Lab 2: Network Configuration and Connectivity</a></li></ul></div>
+<article class="card feature-card shadow-sm p-4 p-md-5"><span class="badge bg-info text-dark align-self-start mb-3">TECH 3498 - Lab 6</span><h2 id="lab-heading" class="fw-bold">Steganography and Easter Eggs</h2><p class="text-secondary">Explore hidden data in media files, detection limits, and software Easter eggs. Fill in bracketed fields with results from your authorized lab environment.</p><div class="alert alert-warning" role="note"><strong>Safe handling:</strong> Use non-sensitive files you own. A hidden message is not encrypted just because it is embedded in an image. Use a lab-only passphrase and do not upload confidential content to public sites or personal email.</div><h3 class="h4 fw-bold mt-4">Lab 6.1 - Steganography</h3><div class="table-responsive"><table class="table table-bordered table-striped align-middle"><thead class="table-dark"><tr><th scope="col">Question or observation</th><th scope="col">Response</th></tr></thead><tbody><tr><th scope="row">What is steganography?</th><td>It hides the existence of a message inside a cover file, such as an image. Cryptography transforms the message so it is unreadable without a key; the methods can be combined.</td></tr><tr><th scope="row">What does the image look like when opened normally?</th><td>It should display as an ordinary picture. A normal image viewer may not reveal embedded content.</td></tr><tr><th scope="row">What did antivirus report when the image was downloaded or scanned?</th><td><code>[scanner name and result]</code>. No alert does not prove the file is safe.</td></tr><tr><th scope="row">What did the steganography tool show when extracting the hidden content?</th><td><code>[status displayed by the tool]</code> after selecting the lab image and using the configured passphrase.</td></tr><tr><th scope="row">What text was recovered from the embedded file?</th><td><code>[record the lab message]</code>.</td></tr><tr><th scope="row">Did the email service warn when the attachment was opened?</th><td><code>[warning / no warning]</code>. Filtering varies by provider.</td></tr><tr><th scope="row">What does an antivirus scan establish?</th><td>It reports whether the scanner detected known suspicious content or patterns. It cannot guarantee the image has no hidden data.</td></tr><tr><th scope="row">What security risks can steganography create?</th><td>It can conceal data movement or malicious content. Defenses include file validation, image re-encoding, metadata inspection, and specialized steganalysis.</td></tr></tbody></table></div><h3 class="h4 fw-bold mt-5">Lab 6.2 - Software Easter eggs</h3><div class="table-responsive"><table class="table table-bordered table-striped align-middle"><thead class="table-dark"><tr><th scope="col">Question or observation</th><th scope="col">Response</th></tr></thead><tbody><tr><th scope="row">What happens when you type <code>a = rand()</code> in Word?</th><td>It is treated as ordinary text because the line starts with a letter rather than the command prefix.</td></tr><tr><th scope="row">What does <code>=rand()</code> insert?</th><td>In Word versions that support it, the command inserts default filler text. Wording and paragraph count can vary by version.</td></tr><tr><th scope="row">What does <code>=rand(10,10)</code> insert?</th><td>It requests 10 paragraphs with 10 sentences in each paragraph in supported Word versions.</td></tr><tr><th scope="row">What does <code>=lorem(N)</code> insert?</th><td>It requests N paragraphs of Lorem ipsum filler text in supported versions.</td></tr><tr><th scope="row">What other software Easter egg did you verify?</th><td><code>[application and version, action or command, and result]</code>. Verify only in software you are permitted to use.</td></tr></tbody></table></div><p class="small text-muted mt-4 mb-0">Record application versions and observation results. Do not publish hidden messages containing personal or confidential data.</p></article>
+<div class="text-center mt-4"><a href="index.html" class="btn btn-outline-info">Back to cybersecurity topics</a></div></div></section>
+  <section id="contact" class="py-5 bg-white border-top">
+      <div class="container py-4 text-center">
+        <h2 class="section-title">Get In Touch</h2>
+        <p class="text-muted mx-auto mb-4" style="max-width: 600px;">
+          Feel free to connect regarding course projects, study groups, or
+          cybersecurity discussions.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <a href="mailto:student@example.com" class="btn btn-outline-primary px-4 py-2">
+            <i class="bi bi-envelope-fill me-2"></i>Email Me
+          </a>
+          <a
+            href="https://github.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-dark px-4 py-2">
+            <i class="bi bi-github me-2"></i>GitHub Profile
+          </a>
+          <a
+            href="https://linkedin.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-info px-4 py-2">
+            <i class="bi bi-linkedin me-2"></i>LinkedIn
+          </a>
+        </div>
+      </div>
+    </section>
+</main>
+
+
+  <footer class="pt-5 pb-4">
+    <div class="container">
+      <div id="cyber-tip" class="cyber-tip-box p-4 rounded-4 text-start mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+          <div class="tip-icon">
+            <i class="bi bi-shield-fill-exclamation text-info fs-3"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-info text-dark fw-bold">PRO TIP</span>
+              <h5 class="text-white mb-0 fw-bold">Cybersecurity Tip</h5>
+            </div>
+            <p class="mb-0 text-light opacity-90 small">
+              Use unique passwords, enable multi-factor authentication, and never
+              reuse demo credentials on real accounts.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-3 border-top border-secondary border-opacity-25">
+        <div class="mb-2">
+          <i class="bi bi-shield-lock text-info fs-4"></i>
+        </div>
+        <p class="mb-1 text-light small">
+          &copy; Fall 2026 &bull; TECH 3498: IT Computer Security Portfolio
+        </p>
+        <p class="small mb-0 text-secondary">
+          Built with Bootstrap 5 &bull; Designed for TECH 3498 Project
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <button id="chatbot-toggle" aria-label="Open AI Chatbot" title="Chat with CyberBot">
+    <div class="chatbot-pulse-ring"></div>
+    <i class="bi bi-robot"></i>
+  </button>
+
+  <div
+    id="chatbot-window"
+    class="d-none"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="chatbot-title">
+    <div class="chat-header">
+      <div class="d-flex align-items-center gap-2">
+        <div
+          class="icon-box bg-info bg-opacity-20 text-info p-2 mb-0"
+          style="width: 36px; height: 36px; border-radius: 8px;">
+          <i class="bi bi-robot fs-5"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <h6 id="chatbot-title" class="fw-bold mb-0 text-white">CyberBot</h6>
+            <span class="chat-status-dot" title="Online"></span>
+          </div>
+          <span class="text-secondary" style="font-size: 0.72rem;">
+            TECH 3498 AI Assistant
+          </span>
+        </div>
+      </div>
+      <button
+        id="chatbot-close"
+        class="btn btn-sm btn-link text-secondary p-0 text-decoration-none"
+        aria-label="Close Chat">
+        <i class="bi bi-x-lg fs-5"></i>
+      </button>
+    </div>
+
+    <div id="chatbot-messages"></div>
+
+    <form id="chatbot-form" class="chat-input-bar d-flex align-items-center gap-2">
+      <input
+        id="chatbot-input"
+        type="text"
+        class="form-control px-3 py-2"
+        placeholder="Ask about Ronald or TECH 3498..."
+        autocomplete="off">
+      <button
+        type="button"
+        id="chatbot-mic"
+        class="chat-mic-btn flex-shrink-0"
+        aria-label="Voice command"
+        title="Speak to CyberBot">
+        <i class="bi bi-mic"></i>
+      </button>
+      <button type="submit" class="chat-send-btn flex-shrink-0" aria-label="Send message">
+        <i class="bi bi-arrow-up-short fs-4"></i>
+      </button>
+    </form>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script src="../chatbot.js"></script>
+</body>
+</html>
