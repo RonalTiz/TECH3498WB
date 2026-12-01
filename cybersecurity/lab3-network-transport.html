@@ -123,11 +123,11 @@
         <tr><th scope="row">Do all ARP fields have known values in a request?</th><td>No. In a request, the target hardware address is typically unknown and represented as all zeroes. The sender fields and target protocol address identify who is asking and which IPv4 address it wants to resolve.</td></tr>
         <tr><th scope="row">How does an ARP reply differ from the broadcast request?</th><td>The request is normally sent to the Ethernet broadcast address and asks who owns a target IPv4 address. The reply identifies the target's MAC address and is usually sent directly back to the requester.</td></tr>
         <tr><th scope="row">What protocol does ping use?</th><td>ICMP carries IPv4 Echo Requests and Replies. For IPv6, the corresponding messages use ICMPv6.</td></tr>
-        <tr><th scope="row">What source and destination ports appear in the DNS over UDP packet?</th><td>values: source <code>[56578]</code>, destination <code>[53]</code>.</td></tr>
+        <tr><th scope="row">What source and destination ports appear in the DNS over UDP packet?</th><td>The UDP packet has a source port:<code>[56578]</code> and a destination port<code>[53]</code>.</td></tr>
         <tr><th scope="row">What is the UDP checksum?</th><td><code>[Checksum: 0xe378 [unverified]]</code>..</td></tr>
         <tr><th scope="row">What does <code>cat /etc/passwd</code> display on a Unix-like system?</th><td>It displays account records such as username, a password-field marker, user ID, group ID, descriptive field, home directory, and login shell. On modern systems, password hashes are stored separately in a protected shadow file.</td></tr>
-        <tr><th scope="row">What source and destination ports appear in a Telnet TCP packet?</th><td>Telnet conventionally uses destination port <code>23</code>; the client source port is ephemeral. Record the packet values: source <code>[source port]</code>, destination <code>[destination port]</code>.</td></tr>
-        <tr><th scope="row">What is the TCP checksum?</th><td>TCP includes a checksum over its header and data plus an IP pseudo-header. Record the displayed value from the selected packet: <code>[TCP checksum]</code>.</td></tr>
+        <tr><th scope="row">What source and destination ports appear in a Telnet TCP packet?</th><td>Telnet uses source port :<code>[50736]</code>, destination <code>[23]</code>.</td></tr>
+        <tr><th scope="row">What is the TCP checksum?</th><td><code>[Checksum: 0x143c [unverified]]</code>.</td></tr>
         <tr><th scope="row">How do TCP and UDP headers differ?</th><td>Both include source and destination ports and a checksum. TCP also includes sequence and acknowledgment numbers, flags, a window size, and options to support connection setup, ordering, acknowledgments, and retransmission. UDP has a shorter header with a length field and no built-in connection or delivery guarantees.</td></tr>
       </tbody></table></div>
 
@@ -137,8 +137,8 @@
         <tr><th scope="row">Does SSH File Transfer appear as FTP in Wireshark?</th><td>No. SFTP is a file-transfer subsystem carried over SSH, usually over TCP port <code>22</code>; it is distinct from FTP. The capture may identify SSH and TCP rather than FTP.</td></tr>
         <tr><th scope="row">What other protocols may appear besides ARP and TCP?</th><td>Depending on the activity and network, captures may include DNS, SSH, TLS, ICMP, DHCP, or IPv6 neighbor discovery. Record the protocols actually visible: <code>[protocols observed]</code>.</td></tr>
         <tr><th scope="row">What source and destination ports appear in the SSH packet?</th><td>SSH normally uses destination port <code>22</code>; the client source port is ephemeral. Record the values shown in your packet: source <code>[source port]</code>, destination <code>[destination port]</code>.</td></tr>
-        <tr><th scope="row">Does an HTTPS visit appear as HTTP in the capture?</th><td>Normally no. HTTPS traffic is protected by TLS, so Wireshark generally identifies TLS over TCP port <code>443</code> rather than readable HTTP application data.</td></tr>
-        <tr><th scope="row">What source and destination ports appear in the web connection?</th><td>For HTTPS, the server destination port is usually <code>443</code>; the client source port is ephemeral. Record the capture values: source <code>[source port]</code>, destination <code>[destination port]</code>.</td></tr>
+        <tr><th scope="row">Does an HTTPS visit appear as HTTP in the capture?</th><td>It doesn't</td></tr>
+        <tr><th scope="row">What source and destination ports appear in the web connection?</th><td>The source port is <code>[52431]</code>, destination <code>[443]</code>.</td></tr>
         <tr><th scope="row">What is the TCP checksum for the web packet?</th><td>Record the value displayed for the selected TCP segment: <code>[TCP checksum]</code>. It changes from packet to packet.</td></tr>
       </tbody></table></div>
 
