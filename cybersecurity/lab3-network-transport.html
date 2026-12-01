@@ -138,17 +138,15 @@
         <tr><th scope="row">What source and destination ports appear in the SSH packet?</th><td>SSH normally uses destination port <code>22</code>; the client source port is ephemeral. Record the values shown in your packet: source <code>[source port]</code>, destination <code>[destination port]</code>.</td></tr>
         <tr><th scope="row">Does an HTTPS visit appear as HTTP in the capture?</th><td>It doesn't</td></tr>
         <tr><th scope="row">What source and destination ports appear in the web connection?</th><td>The source port is <code>[52431]</code>, destination <code>[443]</code>.</td></tr>
-        <tr><th scope="row">What is the TCP checksum for the web packet?</th><td>Record the value displayed for the selected TCP segment: <code>[TCP checksum]</code>. It changes from packet to packet.</td></tr>
+        <tr><th scope="row">What is the TCP checksum for the web packet?</th><td><code>[0xb731]</code></td></tr>
       </tbody></table></div>
 
       <h4 class="h5 fw-semibold mt-5">Lab B - Email protocols</h4>
       <div class="table-responsive"><table class="table table-bordered table-striped align-middle"><thead class="table-dark"><tr><th scope="col">Question or observation</th><th scope="col">Response</th></tr></thead><tbody>
-        <tr><th scope="row">What message may the mail server return?</th><td>The server returns a status response indicating whether it accepted or rejected the message. Record the exact response code and text shown: <code>[server response]</code>.</td></tr>
+        <tr><th scope="row">What message did the mail server return?</th><td>The server returns a status response: <code>[250 OK]</code>.</td></tr>
         <tr><th scope="row">How can unauthenticated or unencrypted email submission be abused?</th><td>If a server permits relaying without adequate authentication, it can be abused to send spam or forged messages. Unencrypted SMTP can expose message contents and credentials in transit. Authentication, TLS, relay restrictions, and sender-domain checks reduce these risks.</td></tr>
-        <tr><th scope="row">What changes when a message is submitted with a different sender address?</th><td>The visible From or envelope sender may differ from the first message, depending on the mail client and server. Server-added Received and authentication headers can also differ. Record the header fields observed: <code>[header differences]</code>.</td></tr>
+        <tr><th scope="row">What changes when a message is submitted with a different sender address?</th><td>The Visible header of the email changes to spoofing and there may not be a method to verify the true sender.</td></tr>
         <tr><th scope="row">Can the true sender always be identified from the From field?</th><td>No. The From field can be forged. Received headers, server logs, and SPF, DKIM, and DMARC authentication results can help trace or validate a message, but a conclusive identity may require trustworthy mail-server records.</td></tr>
-        <tr><th scope="row">Were there other active account sessions?</th><td>Record the account-security page result without including private device details: <code>[no other sessions / other sessions were listed]</code>. Sign out any session you do not recognize.</td></tr>
-        <tr><th scope="row">Did the account show third-party app access?</th><td>Record whether any connected apps were listed: <code>[none / app names or types]</code>. Remove access you do not recognize or no longer need.</td></tr>
         <tr><th scope="row">Problems encountered and how were they resolved?</th><td><code>[Describe any issue, its cause, and the steps taken to resolve it. If there were no issues, state that.]</code></td></tr>
       </tbody></table></div>
       <p class="small text-muted mt-4 mb-0">Do not include passwords, private message contents, full account identifiers, or unredacted capture data in the submitted report.</p>
