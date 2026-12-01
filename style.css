@@ -130,8 +130,25 @@ section.bg-light {
 
 
 @media (min-width: 992px) {
-  .navbar-nav > .nav-tech-item {
-    margin-right: -0.5rem;
+  /* Close the wide text gap at this specific navigation transition. */
+  .navbar-nav > .nav-cybersecurity-item {
+    margin-left: -0.5rem;
+  }
+
+  .navbar-nav > .nav-tech-item > .nav-link {
+    padding-right: 0.25rem;
+  }
+
+  .navbar-nav > .nav-cybersecurity-item > .nav-link {
+    padding-left: 0.25rem;
+  }
+}
+
+@media (min-width: 992px) and (hover: hover) {
+  .navbar-nav > .nav-cybersecurity-item:hover > .dropdown-menu,
+  .navbar-nav > .nav-cybersecurity-item:focus-within > .dropdown-menu {
+    display: block;
+    margin-top: 0;
   }
 }
 
