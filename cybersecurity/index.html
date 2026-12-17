@@ -18,6 +18,21 @@
   <script src="../theme.js"></script>
   <script src="../auth.js"></script>
 
+  <style>
+    .final-project-feature {
+      color: #f8fafc;
+      background: linear-gradient(120deg, #172554 0%, #4c1d95 58%, #0f766e 100%);
+      border: 2px solid #a78bfa;
+      box-shadow: 0 1rem 2.5rem rgba(30, 27, 75, 0.22);
+    }
+    .final-project-feature .text-secondary { color: rgba(248, 250, 252, 0.82) !important; }
+    .final-project-feature .project-stat {
+      height: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.28);
+      border-radius: 0.75rem;
+    }
+  </style>
 </head>
 <body>
 
@@ -171,7 +186,6 @@
       </article>
     </a>
   </div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="nica-research.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-bar-chart-line fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Final research project</span></div><h3 class="h5 fw-bold">NICA Intrusion Classification Study</h3><p class="text-secondary mb-3">Review the dataset, feature ablation, duplicate sensitivity, model results, and evaluation limits.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
         <div class="col-md-6 col-xl-4">
     <a class="text-decoration-none text-reset d-block h-100" href="../ids_presentation.html">
       <article class="card feature-card h-100 p-4">
@@ -204,6 +218,33 @@
       </article>
     </a>
   </div>
+        <div class="col-12">
+          <article class="card final-project-feature h-100 p-4 p-lg-5 rounded-4">
+            <div class="row align-items-center g-4">
+              <div class="col-12 col-lg-8">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                  <span class="badge bg-warning text-dark fw-bold px-3 py-2"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Featured Final Project</span>
+                  <span class="badge border border-light border-opacity-50 text-white">Research study</span>
+                </div>
+                <h3 class="display-6 fw-bold mb-3">NICA Intrusion Classification Study</h3>
+                <p class="text-secondary fs-5 mb-4">A full research project examining network-intrusion classification, IP-feature ablation, duplicate sensitivity, and model performance. Explore the paper, experiment materials, and evaluation limits.</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <a class="btn btn-warning fw-semibold" href="nica-research.html"><i class="bi bi-arrow-up-right-square me-1" aria-hidden="true"></i>Explore the final project</a>
+                  <a class="btn btn-outline-light" href="papers/NICA_Intrusion_Classification_Paper.pdf" target="_blank" rel="noopener noreferrer">Research paper</a>
+                  <a class="btn btn-outline-light" href="https://colab.research.google.com/drive/17KFKAoBiC1iu1Fs7AjIqoK9dZIqieEa1#scrollTo=E5k9ON51hk6Z" target="_blank" rel="noopener noreferrer">Google Colab</a>
+                  <a class="btn btn-outline-light" href="papers/README.md">Reproduction README</a>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="row g-3 text-center">
+                  <div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">10</strong><span class="small">traffic classes</span></div></div>
+                  <div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">211K</strong><span class="small">records studied</span></div></div>
+                  <div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">5</strong><span class="small">experiment figures</span></div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
