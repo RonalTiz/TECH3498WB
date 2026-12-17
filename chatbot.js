@@ -91,6 +91,35 @@
     function handleLocalCommand(text) {
       const query = text.toLowerCase().trim();
     
+      if (/\b(music|soundtrack|song)\b/.test(query)) {
+        const controls = window.siteMediaControls;
+        if (!controls) return "The homepage media controls are unavailable on this page.";
+        if (/\b(stop|pause|off|quiet)\b/.test(query)) {
+          controls.stopMusic();
+          return "Paused the homepage music.";
+        }
+        if (/\b(play|start|on|resume)\b/.test(query)) {
+          controls.startMusic().then(function (started) {
+            if (!started) appendMessage("I couldn't start the music. Your browser may not support audio playback here.", "bot");
+          });
+          return "Starting the homepage music. Say 'stop music' when you want to pause it.";
+        }
+      }
+
+      if (/\b(video|clip)\b/.test(query)) {
+        const controls = window.siteMediaControls;
+        if (!controls) return "The featured video controls are unavailable on this page.";
+        if (/\b(pause|stop)\b/.test(query)) {
+          controls.pauseVideo();
+          return "Paused the featured video.";
+        }
+        if (/\b(play|start|watch|show|open)\b/.test(query)) {
+          controls.playVideo().then(function (started) {
+            if (!started) appendMessage("I brought the featured video into view, but playback was blocked. Use the video play control to start it.", "bot");
+          });
+          return "Opening and starting the featured video.";
+        }
+      }
       if (/restore the original appearance|reset the website|reset appearance/.test(query)) {
         appearance = {};
         localStorage.removeItem(APPEARANCE_KEY);
