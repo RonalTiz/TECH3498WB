@@ -17,8 +17,58 @@
 
   <script src="../theme.js"></script>
   <script src="../auth.js"></script>
-
-  <style>
+<style>
+    .cyber-catalog {
+      --catalog-card: var(--bg-card);
+      --catalog-border: var(--border-color);
+    }
+    .cyber-group + .cyber-group { margin-top: 4rem; }
+    .cyber-group-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .cyber-group-heading h2 { margin: 0; font-weight: 750; letter-spacing: -0.025em; }
+    .cyber-group-heading p { max-width: 34rem; margin: 0; color: var(--text-muted); }
+    .cyber-topic-link { color: inherit; text-decoration: none; }
+    .cyber-topic-card {
+      min-height: 100%;
+      padding: 1.5rem;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      box-shadow: 0 0.5rem 1.25rem rgba(15, 23, 42, 0.06);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .cyber-topic-link:hover .cyber-topic-card,
+    .cyber-topic-link:focus-visible .cyber-topic-card {
+      transform: translateY(-4px);
+      border-color: var(--cyber-accent);
+      box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.12);
+    }
+    .cyber-topic-link:focus-visible { outline: 3px solid var(--cyber-accent); outline-offset: 4px; border-radius: 1rem; }
+    .cyber-topic-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.9rem;
+      font-size: 1.35rem;
+      flex: 0 0 auto;
+    }
+    .tone-blue { color: #0284c7; background: rgba(14, 165, 233, 0.13); }
+    .tone-violet { color: #7c3aed; background: rgba(139, 92, 246, 0.14); }
+    .tone-teal { color: #0f766e; background: rgba(20, 184, 166, 0.14); }
+    .tone-amber { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+    .tone-rose { color: #be123c; background: rgba(244, 63, 94, 0.13); }
+    .topic-eyebrow { color: var(--text-muted); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .topic-description { color: var(--text-muted); }
+    .topic-open { color: var(--cyber-accent); font-weight: 700; }
     .final-project-feature {
       color: #f8fafc;
       background: linear-gradient(120deg, #172554 0%, #4c1d95 58%, #0f766e 100%);
@@ -31,6 +81,13 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(15, 23, 42, 0.28);
       border-radius: 0.75rem;
+    }
+    @media (max-width: 575.98px) {
+      .cyber-group + .cyber-group { margin-top: 3rem; }
+      .cyber-group-heading { align-items: start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cyber-topic-card { transition: none; }
     }
   </style>
 </head>
@@ -113,139 +170,67 @@
     </div>
   </header>
 <main>
-  <section class="py-5 bg-light" aria-labelledby="assessment-heading">
-    <div class="container py-4">
+<section class="py-5 bg-light cyber-catalog" aria-labelledby="assessment-heading">
+    <div class="container py-4 py-lg-5">
       <div class="text-center mb-5">
-        <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 mb-2">TECH 3498 Portfolio</span>
-        <h2 id="assessment-heading" class="section-title">Choose a cybersecurity topic</h2>
-        <p class="text-muted mx-auto" style="max-width: 760px;">Each page focuses on one part of the security assessment, with links to the related studies and controls.</p>
+        <span class="badge bg-info-subtle text-info-emphasis fw-bold px-3 py-2 mb-3">TECH 3498 · SECURITY PORTFOLIO</span>
+        <h2 id="assessment-heading" class="display-6 fw-bold mb-3">Explore the cybersecurity work</h2>
+        <p class="text-muted mx-auto mb-0" style="max-width: 720px;">Browse the portfolio assessment, course labs, and research studies. Each card opens a focused page with its details and supporting materials.</p>
       </div>
-      <div class="row g-4">
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="overview.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-diagram-3 fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Start here</span>
+
+      <section class="cyber-group" aria-labelledby="portfolio-group-heading">
+        <div class="cyber-group-heading">
+          <div><span class="topic-eyebrow">Portfolio review</span><h2 id="portfolio-group-heading" class="h3 mt-1">Security foundations</h2></div>
+          <p>Architecture, risk, and coding practices behind a safer web portfolio.</p>
         </div>
-        <h3 class="h5 fw-bold">Portfolio Security Overview</h3>
-        <p class="text-secondary mb-3">See how the browser, Vercel, Supabase, and the AI endpoint fit together in this portfolio.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="stride.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-shield-exclamation fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Threat modeling</span>
+        <div class="row g-4">
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="overview.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-blue"><i class="bi bi-diagram-3" aria-hidden="true"></i></span><span class="topic-eyebrow">Start here</span></div><h3 class="h5 fw-bold">Portfolio Security Overview</h3><p class="topic-description mb-4">See how the browser, Vercel, Supabase, and AI endpoint fit together.</p><span class="topic-open mt-auto">Open overview <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="stride.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-violet"><i class="bi bi-shield-exclamation" aria-hidden="true"></i></span><span class="topic-eyebrow">Threat modeling</span></div><h3 class="h5 fw-bold">STRIDE Threat Assessment</h3><p class="topic-description mb-4">Review spoofing, tampering, repudiation, information disclosure, denial of service, and privilege risks.</p><span class="topic-open mt-auto">Open assessment <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="architecture.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-teal"><i class="bi bi-diagram-2" aria-hidden="true"></i></span><span class="topic-eyebrow">Architecture</span></div><h3 class="h5 fw-bold">Security Responsibilities by Layer</h3><p class="topic-description mb-4">Understand the security roles of the browser, Vercel, Supabase, and the OpenAI integration.</p><span class="topic-open mt-auto">Explore layers <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="limitations.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-amber"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span><span class="topic-eyebrow">Scope and limits</span></div><h3 class="h5 fw-bold">Portfolio Security Limitations</h3><p class="topic-description mb-4">See what a static portfolio and its hosted services can and cannot guarantee.</p><span class="topic-open mt-auto">View limitations <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="input-security.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-rose"><i class="bi bi-input-cursor-text" aria-hidden="true"></i></span><span class="topic-eyebrow">Secure coding</span></div><h3 class="h5 fw-bold">Handling User Input Safely</h3><p class="topic-description mb-4">Learn about validation, parameterized queries, authorization, safe rendering, and abuse controls.</p><span class="topic-open mt-auto">Review practices <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
         </div>
-        <h3 class="h5 fw-bold">STRIDE Threat Assessment</h3>
-        <p class="text-secondary mb-3">Explore spoofing, tampering, repudiation, information disclosure, denial of service, and privilege risks.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="architecture.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-diagram-2 fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Architecture</span>
+      </section>
+
+      <section class="cyber-group" aria-labelledby="labs-group-heading">
+        <div class="cyber-group-heading">
+          <div><span class="topic-eyebrow">Course assignments</span><h2 id="labs-group-heading" class="h3 mt-1">Cybersecurity labs</h2></div>
+          <p>Six labs move from network fundamentals to applied security techniques.</p>
         </div>
-        <h3 class="h5 fw-bold">Security Responsibilities by Layer</h3>
-        <p class="text-secondary mb-3">Review the security roles of the browser, Vercel, Supabase, and the OpenAI integration.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="limitations.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-exclamation-triangle fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Scope and limits</span>
+        <div class="row g-4">
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="lab1-identity-security.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-blue"><i class="bi bi-person-badge" aria-hidden="true"></i></span><span class="topic-eyebrow">Lab 01 · Fundamentals</span></div><h3 class="h5 fw-bold">Identity and Security</h3><p class="topic-description mb-4">IP configuration, ping, traceroute, and ARP cache exercises.</p><span class="topic-open mt-auto">Open lab <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="lab2-network-configuration.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-teal"><i class="bi bi-router" aria-hidden="true"></i></span><span class="topic-eyebrow">Lab 02 · Fundamentals</span></div><h3 class="h5 fw-bold">Network Configuration and Connectivity</h3><p class="topic-description mb-4">Name resolution, hosts files, network connections, IPv6, and packet captures.</p><span class="topic-open mt-auto">Open lab <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="lab3-network-transport.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-violet"><i class="bi bi-diagram-3" aria-hidden="true"></i></span><span class="topic-eyebrow">Lab 03 · Fundamentals</span></div><h3 class="h5 fw-bold">Network Transport and Applications</h3><p class="topic-description mb-4">Explore ICMP, UDP, TCP, packet captures, secure file transfer, web, and email traffic.</p><span class="topic-open mt-auto">Open lab <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="lab4-port-scanning.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-amber"><i class="bi bi-radar" aria-hidden="true"></i></span><span class="topic-eyebrow">Lab 04 · Assessment</span></div><h3 class="h5 fw-bold">Port Scanning and System Vulnerability</h3><p class="topic-description mb-4">Authorized host discovery, port scanning, and vulnerability research.</p><span class="topic-open mt-auto">Open lab <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="lab5-password-cracking.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-rose"><i class="bi bi-key" aria-hidden="true"></i></span><span class="topic-eyebrow">Lab 05 · Authentication</span></div><h3 class="h5 fw-bold">Password Cracking</h3><p class="topic-description mb-4">Study password hashes, authorized audits, and practical password defenses.</p><span class="topic-open mt-auto">Open lab <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="lab6-steganography.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-blue"><i class="bi bi-image" aria-hidden="true"></i></span><span class="topic-eyebrow">Lab 06 · Information hiding</span></div><h3 class="h5 fw-bold">Steganography and Easter Eggs</h3><p class="topic-description mb-4">Investigate hidden messages, detection limits, and software Easter eggs.</p><span class="topic-open mt-auto">Open lab <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
         </div>
-        <h3 class="h5 fw-bold">Portfolio Security Limitations</h3>
-        <p class="text-secondary mb-3">Understand what a static portfolio and its hosted services can and cannot guarantee.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="input-security.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-input-cursor-text fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Secure coding</span>
+      </section>
+
+      <section class="cyber-group" aria-labelledby="research-group-heading">
+        <div class="cyber-group-heading">
+          <div><span class="topic-eyebrow">Beyond the labs</span><h2 id="research-group-heading" class="h3 mt-1">Research and analysis</h2></div>
+          <p>Experiments on network traffic and how intrusion detectors are evaluated.</p>
         </div>
-        <h3 class="h5 fw-bold">Handling User Input Safely</h3>
-        <p class="text-secondary mb-3">Learn about validation, parameterized queries, authorization, safe rendering, and abuse controls.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="../ids_presentation.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-graph-up-arrow fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Research project</span>
+        <div class="row g-4">
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="traffic-study.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-teal"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span><span class="topic-eyebrow">Traffic analysis</span></div><h3 class="h5 fw-bold">DoS/DDoS Traffic Study</h3><p class="topic-description mb-4">Review the traffic dataset, experiments, and limits of flow-feature analysis.</p><span class="topic-open mt-auto">Open study <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
+          <div class="col-md-6 col-xl-4"><a class="cyber-topic-link d-block h-100" href="../ids_presentation.html"><article class="cyber-topic-card d-flex flex-column"><div class="d-flex align-items-center gap-3 mb-3"><span class="cyber-topic-icon tone-violet"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span><span class="topic-eyebrow">Model evaluation</span></div><h3 class="h5 fw-bold">IDS Generalization Study</h3><p class="topic-description mb-4">Compare validation strategies and test whether an intrusion detector generalizes to unfamiliar hosts.</p><span class="topic-open mt-auto">Open study <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span></article></a></div>
         </div>
-        <h3 class="h5 fw-bold">IDS Generalization Study</h3>
-        <p class="text-secondary mb-3">Compare validation strategies and investigate whether an intrusion detector generalizes to unfamiliar hosts.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="lab1-identity-security.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-hdd-network fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Network fundamentals</span></div><h3 class="h5 fw-bold">Lab 1: Identity and Security</h3><p class="text-secondary mb-3">Review recorded results for IP configuration, ping, traceroute, and ARP cache exercises.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="lab2-network-configuration.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-router fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Network fundamentals</span></div><h3 class="h5 fw-bold">Lab 2: Network Configuration and Connectivity</h3><p class="text-secondary mb-3">Explore name resolution, hosts files, network connections, IPv6 configuration, and packet captures.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="lab3-network-transport.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-diagram-3 fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Network fundamentals</span></div><h3 class="h5 fw-bold">Lab 3: Network Transport and Applications</h3><p class="text-secondary mb-3">Review ICMP, UDP, TCP, packet captures, secure file transfer, web traffic, and email protocols.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="lab4-port-scanning.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-radar fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Network and system security</span></div><h3 class="h5 fw-bold">Lab 4: Port Scanning and System Vulnerability</h3><p class="text-secondary mb-3">Explore authorized host discovery, port scans, and vulnerability research.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="lab5-password-cracking.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-key fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Network and system security</span></div><h3 class="h5 fw-bold">Lab 5: Password Cracking</h3><p class="text-secondary mb-3">Learn about password hashes, authorized audits, and password defenses.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
-        <div class="col-md-6 col-xl-4"><a class="text-decoration-none text-reset d-block h-100" href="lab6-steganography.html"><article class="card feature-card h-100 p-4"><div class="d-flex align-items-center gap-3 mb-3"><span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-image fs-4" aria-hidden="true"></i></span><span class="badge bg-primary-subtle text-primary">Network and system security</span></div><h3 class="h5 fw-bold">Lab 6: Steganography and Easter Eggs</h3><p class="text-secondary mb-3">Study hidden messages, detection limits, and software Easter eggs.</p><span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span></article></a></div>
-        <div class="col-md-6 col-xl-4">
-    <a class="text-decoration-none text-reset d-block h-100" href="traffic-study.html">
-      <article class="card feature-card h-100 p-4">
-        <div class="d-flex align-items-center gap-3 mb-3">
-          <span class="icon-box bg-info bg-opacity-20 text-info p-3 mb-0"><i class="bi bi-bar-chart-line fs-4" aria-hidden="true"></i></span>
-          <span class="badge bg-primary-subtle text-primary">Traffic analysis</span>
-        </div>
-        <h3 class="h5 fw-bold">DoS/DDoS Traffic Study</h3>
-        <p class="text-secondary mb-3">Review the traffic dataset, experiment results, and limitations of the flow-feature analysis.</p>
-        <span class="text-info fw-semibold mt-auto">Open page <i class="bi bi-arrow-right-short" aria-hidden="true"></i></span>
-      </article>
-    </a>
-  </div>
-        <div class="col-12">
-          <article class="card final-project-feature h-100 p-4 p-lg-5 rounded-4">
-            <div class="row align-items-center g-4">
-              <div class="col-12 col-lg-8">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                  <span class="badge bg-warning text-dark fw-bold px-3 py-2"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Featured Final Project</span>
-                  <span class="badge border border-light border-opacity-50 text-white">Research study</span>
-                </div>
-                <h3 class="display-6 fw-bold mb-3">NICA Intrusion Classification Study</h3>
-                <p class="text-secondary fs-5 mb-4">A full research project examining network-intrusion classification, IP-feature ablation, duplicate sensitivity, and model performance. Explore the paper, experiment materials, and evaluation limits.</p>
-                <div class="d-flex flex-wrap gap-2">
-                  <a class="btn btn-warning fw-semibold" href="nica-research.html"><i class="bi bi-arrow-up-right-square me-1" aria-hidden="true"></i>Explore the final project</a>
-                  <a class="btn btn-outline-light" href="papers/NICA_Intrusion_Classification_Paper.pdf" target="_blank" rel="noopener noreferrer">Research paper</a>
-                  <a class="btn btn-outline-light" href="https://colab.research.google.com/drive/17KFKAoBiC1iu1Fs7AjIqoK9dZIqieEa1#scrollTo=E5k9ON51hk6Z" target="_blank" rel="noopener noreferrer">Google Colab</a>
-                  <a class="btn btn-outline-light" href="papers/README.md">Reproduction README</a>
-                </div>
-              </div>
-              <div class="col-12 col-lg-4">
-                <div class="row g-3 text-center">
-                  <div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">10</strong><span class="small">traffic classes</span></div></div>
-                  <div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">211K</strong><span class="small">records studied</span></div></div>
-                  <div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">5</strong><span class="small">experiment figures</span></div></div>
-                </div>
-              </div>
+      </section>
+
+      <section class="cyber-group" aria-labelledby="final-project-heading">
+        <article class="card final-project-feature p-4 p-lg-5 rounded-4">
+          <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-8">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span class="badge bg-warning text-dark fw-bold px-3 py-2"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Featured final project</span><span class="badge border border-light border-opacity-50 text-white">Research study</span></div>
+              <h2 id="final-project-heading" class="display-6 fw-bold mb-3">NICA Intrusion Classification Study</h2>
+              <p class="text-secondary fs-5 mb-4">Explore the research paper, experiments, figures, and evaluation limits for this multiclass network-intrusion study.</p>
+              <div class="d-flex flex-wrap gap-2"><a class="btn btn-warning fw-semibold" href="nica-research.html"><i class="bi bi-arrow-up-right-square me-1" aria-hidden="true"></i>Explore the final project</a><a class="btn btn-outline-light" href="papers/NICA_Intrusion_Classification_Paper.pdf" target="_blank" rel="noopener noreferrer">Research paper</a><a class="btn btn-outline-light" href="https://colab.research.google.com/drive/17KFKAoBiC1iu1Fs7AjIqoK9dZIqieEa1#scrollTo=E5k9ON51hk6Z" target="_blank" rel="noopener noreferrer">Google Colab</a><a class="btn btn-outline-light" href="papers/README.md">Reproduction README</a></div>
             </div>
-          </article>
-        </div>
-      </div>
+            <div class="col-12 col-lg-4"><div class="row g-3 text-center"><div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">10</strong><span class="small">traffic classes</span></div></div><div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">211K</strong><span class="small">records studied</span></div></div><div class="col-4"><div class="project-stat p-3"><strong class="d-block fs-3">5</strong><span class="small">experiment figures</span></div></div></div></div>
+          </div>
+        </article>
+      </section>
     </div>
   </section>
   <section id="contact" class="py-5 bg-white border-top">
