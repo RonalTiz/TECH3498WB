@@ -217,7 +217,7 @@
           </form>
 
           <div class="d-flex justify-content-between align-items-center mt-3">
-            <small class="text-secondary">Replies use the server-side AI chat service.</small>
+            <small class="text-secondary">Voice uses your browser speech engine; persona text guides its style.</small>
             <button id="speak-toggle" class="btn btn-sm btn-outline-info" type="button" aria-pressed="false">
               <i class="bi bi-volume-up me-1"></i>Voice off
             </button>
@@ -344,6 +344,46 @@
       return data.reply.trim();
     }
 
+    const BASE_VOICE_STYLES = [
+      { label: "Warm", rate: 0.94, pitch: 0.94, voiceIndex: 0 },
+      { label: "Bright", rate: 1.04, pitch: 1.08, voiceIndex: 1 }
+    ];
+    let voiceStyle = BASE_VOICE_STYLES[0];
+
+    function chooseVoiceStyle(description, hasDescriptionInput) {
+      if (!hasDescriptionInput) {
+        voiceStyle = BASE_VOICE_STYLES[Math.floor(Math.random() * BASE_VOICE_STYLES.length)];
+      } else if (/\b(calm|gentle|thoughtful|patient|soft|kind|reserved|soothing)\b/i.test(description)) {
+        voiceStyle = BASE_VOICE_STYLES[0];
+      } else if (/\b(energetic|upbeat|playful|bold|excited|adventurous|outgoing)\b/i.test(description)) {
+        voiceStyle = BASE_VOICE_STYLES[1];
+      } else {
+        const styleSeed = Array.from(description.toLowerCase()).reduce((sum, character) => sum + character.charCodeAt(0), 0);
+        voiceStyle = BASE_VOICE_STYLES[styleSeed % BASE_VOICE_STYLES.length];
+      }
+      updateVoiceToggle();
+    }
+
+    function updateVoiceToggle() {
+      speakToggle.setAttribute("aria-pressed", String(voiceEnabled));
+      speakToggle.setAttribute("aria-label", `${voiceEnabled ? "Turn voice off" : "Turn voice on"}; ${voiceStyle.label} voice style`);
+      speakToggle.innerHTML = voiceEnabled
+        ? `<i class="bi bi-volume-up-fill me-1"></i>Voice on · ${voiceStyle.label}`
+        : `<i class="bi bi-volume-up me-1"></i>Voice off · ${voiceStyle.label}`;
+    }
+
+    function speakReply(text) {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = voiceStyle.rate;
+      utterance.pitch = voiceStyle.pitch;
+      const browserVoices = window.speechSynthesis.getVoices().filter(voice => /^en([_-]|$)/i.test(voice.lang));
+      if (browserVoices.length) {
+        utterance.voice = browserVoices[Math.min(voiceStyle.voiceIndex, browserVoices.length - 1)];
+      }
+      window.speechSynthesis.speak(utterance);
+    }
     async function getAvatarPaletteColor() {
       if (!selectedImageUrl) return "";
       const image = new Image();
@@ -417,6 +457,7 @@
 
       const name = nameInput.value.trim();
       let description = descriptionInput.value.trim();
+      const hasDescriptionInput = Boolean(description);
       if (!name) {
         nameInput.focus();
         nameInput.reportValidity();
@@ -447,6 +488,7 @@
         }
 
         persona = { name, description };
+        chooseVoiceStyle(description, hasDescriptionInput);
         conversation.length = 0;
         chatTitle.textContent = name;
         chatStatus.textContent = "AI digital user ready to chat.";
@@ -502,13 +544,7 @@
         addMessage(reply, "bot");
         chatStatus.textContent = "Digital user ready to chat.";
 
-        if (voiceEnabled && "speechSynthesis" in window &&
-            "SpeechSynthesisUtterance" in window) {
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(
-            new SpeechSynthesisUtterance(reply)
-          );
-        }
+        if (voiceEnabled) speakReply(reply);
       } catch (error) {
         console.error("Digital user chat error:", error);
         typingMessage.remove();
@@ -532,13 +568,10 @@
       }
     });
 
+    updateVoiceToggle();
     speakToggle.addEventListener("click", () => {
       voiceEnabled = !voiceEnabled;
-      speakToggle.setAttribute("aria-pressed", String(voiceEnabled));
-      speakToggle.innerHTML = voiceEnabled
-        ? '<i class="bi bi-volume-up-fill me-1"></i>Voice on'
-        : '<i class="bi bi-volume-up me-1"></i>Voice off';
-
+      updateVoiceToggle();
       if (!voiceEnabled && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
