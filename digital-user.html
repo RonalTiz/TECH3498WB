@@ -113,8 +113,8 @@
           </h2>
 
           <p class="text-secondary small-note">
-            Choose an image and provide a name and description. The image is shown as an avatar;
-            this GitHub Pages prototype does not analyze image contents.
+            Choose an image and provide a name. A description is optional; if left blank, a fictional persona is created from the name and the avatar color palette. The image stays in your browser.
+            The browser samples only the avatar color palette; it does not identify people or analyze personal traits.
           </p>
 
           <div class="text-center my-4">
@@ -149,15 +149,14 @@
 
             <div class="mb-3">
               <label for="persona-description" class="form-label text-light">
-                Describe the digital user
+                Describe the digital user (optional)
               </label>
               <textarea
                 id="persona-description"
                 class="form-control"
                 rows="4"
                 maxlength="300"
-                placeholder="For example: Alex is a friendly student who enjoys science fiction and helping people."
-                required></textarea>
+                placeholder="Optional. Leave blank to create a persona from the name and avatar colors."></textarea>
             </div>
 
             <button class="btn btn-info text-dark fw-bold w-100" type="submit">
@@ -169,7 +168,7 @@
             Prototype notice: chat replies are generated through the server-side
             <code>/api/chat</code> service. The AI receives the persona name,
             description, and conversation messages. Do not enter sensitive or personal
-            information. Uploaded images are displayed as avatars and are not analyzed.
+            information. The AI receives the persona name and description. If the description is blank, the browser locally samples the avatar color palette to inspire a fictional persona; image contents are not sent to the chat service.
           </div>
           
         </section>
@@ -252,6 +251,7 @@
     let persona = null;
     let voiceEnabled = false;
     let isSending = false;
+    let isCreatingPersona = false;
 
     chatInput.maxLength = 2000;
 
@@ -344,39 +344,131 @@
       return data.reply.trim();
     }
 
-    profileForm.addEventListener("submit", event => {
-      event.preventDefault();
+    async function getAvatarPaletteColor() {
+      if (!selectedImageUrl) return "";
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = selectedImageUrl;
+      });
 
-      if (isSending) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 24;
+      canvas.height = 24;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) return "";
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const counts = { red: 0, orange: 0, yellow: 0, green: 0, teal: 0, blue: 0, purple: 0, pink: 0 };
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const alpha = pixels[i + 3] / 255;
+        if (alpha < 0.5) continue;
+        const r = pixels[i] / 255;
+        const g = pixels[i + 1] / 255;
+        const b = pixels[i + 2] / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const delta = max - min;
+        const saturation = max === 0 ? 0 : delta / max;
+        if (saturation < 0.18 || max < 0.16) continue;
+
+        let hue = 0;
+        if (delta !== 0) {
+          if (max === r) hue = ((g - b) / delta) % 6;
+          else if (max === g) hue = (b - r) / delta + 2;
+          else hue = (r - g) / delta + 4;
+          hue = (hue * 60 + 360) % 360;
+        }
+        const color = hue < 15 || hue >= 345 ? "red"
+          : hue < 40 ? "orange"
+          : hue < 65 ? "yellow"
+          : hue < 155 ? "green"
+          : hue < 185 ? "teal"
+          : hue < 255 ? "blue"
+          : hue < 300 ? "purple"
+          : "pink";
+        counts[color] += 1;
+      }
+
+      const dominantColor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      return dominantColor[1] ? dominantColor[0] : "";
+    }
+
+    function createNameBasedPersona(name, paletteColor) {
+      const characterTypes = [
+        "curious and thoughtful, with a knack for asking good questions and learning how things work",
+        "creative and upbeat, always ready to make something or find an unexpected solution",
+        "calm and observant, happiest when solving puzzles and helping people feel welcome",
+        "playful and imaginative, with a love for stories, new ideas, and exploring the unknown"
+      ];
+      const nameSeed = Array.from(name.toLowerCase()).reduce((sum, character) => sum + character.charCodeAt(0), 0);
+      const characterType = characterTypes[nameSeed % characterTypes.length];
+      const inspiration = paletteColor
+        ? ` The ${paletteColor} tones in the avatar inspired this character's visual style.`
+        : "";
+      return `${name} is a fictional digital user who is ${characterType}.${inspiration}`;
+    }
+
+    profileForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (isSending || isCreatingPersona) return;
 
       const name = nameInput.value.trim();
-      const description = descriptionInput.value.trim();
-
-      if (!name || !description) {
-        alert("Please enter a name and description for the digital user.");
+      let description = descriptionInput.value.trim();
+      if (!name) {
+        nameInput.focus();
+        nameInput.reportValidity();
         return;
       }
 
-      persona = { name, description };
-      conversation.length = 0;
-
-      chatTitle.textContent = name;
-      chatStatus.textContent = "AI digital user ready to chat.";
-      chatInput.disabled = false;
-      sendButton.disabled = false;
-      chatInput.placeholder = `Message ${name}...`;
-
-      chatAvatar.src = selectedImageUrl || defaultAvatar;
-
+      isCreatingPersona = true;
+      createButton.disabled = true;
+      chatInput.disabled = true;
+      sendButton.disabled = true;
+      chatStatus.textContent = description ? "Setting up your digital user…" : "Creating a persona from the name and avatar palette…";
       chatHistory.replaceChildren();
-      addMessage(
-        `Hi! I'm ${name}. You described me as: ${description} What would you like to talk about?`,
+      const setupMessage = addMessage(
+        description ? "Setting up your digital user…" : "Creating a fictional persona from the name and avatar palette…",
         "bot"
       );
 
-      chatInput.focus();
-    });
+      try {
+        if (!description) {
+          let paletteColor = "";
+          try {
+            paletteColor = await getAvatarPaletteColor();
+          } catch (error) {
+            console.warn("Could not sample avatar palette:", error);
+          }
+          description = createNameBasedPersona(name, paletteColor);
+          descriptionInput.value = description;
+        }
 
+        persona = { name, description };
+        conversation.length = 0;
+        chatTitle.textContent = name;
+        chatStatus.textContent = "AI digital user ready to chat.";
+        chatInput.disabled = false;
+        sendButton.disabled = false;
+        chatInput.placeholder = `Message ${name}...`;
+        chatAvatar.src = selectedImageUrl || defaultAvatar;
+        setupMessage.remove();
+        addMessage(`Hi! I'm ${name}. ${description} What would you like to talk about?`, "bot");
+        chatInput.focus();
+      } catch (error) {
+        console.error("Digital user persona setup error:", error);
+        setupMessage.remove();
+        addMessage("The digital user could not be created. Please try again.", "bot");
+        chatStatus.textContent = "Persona setup failed; please try again.";
+        chatInput.disabled = !persona;
+        sendButton.disabled = !persona;
+      } finally {
+        isCreatingPersona = false;
+        createButton.disabled = false;
+      }
+    });
     chatForm.addEventListener("submit", async event => {
       event.preventDefault();
 
