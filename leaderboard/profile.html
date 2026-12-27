@@ -9,6 +9,36 @@
   <link rel="stylesheet" href="../style.css">
   <script src="../theme.js"></script>
   <style>
+    .profile-controls {
+  margin-top: 90px;
+}
+
+.public-profile {
+  margin-top: 1rem;
+}
+
+#game-tabs .game-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Keep commander art, overlay and text in the correct visual layers. */
+.commander-card::after {
+  z-index: 1;
+}
+
+.commander-art-pair {
+  z-index: 0;
+}
+
+.commander-art-pair img {
+  min-width: 0;
+}
+
+.top-deck-content {
+  z-index: 2;
+}
+
     .list-group-item {
       color: var(--text-main);
       background: var(--bg-subtle);
@@ -92,6 +122,25 @@
   </nav>
 
   <main class="container pb-5">
+    <section class="profile-stat-card profile-controls" aria-label="Game and format">
+      <div id="game-tabs" class="d-flex gap-2 overflow-auto pb-2"
+           role="tablist" aria-label="Choose a game"></div>
+    
+      <!-- Kept in sync with the tabs for the existing stats code. -->
+      <select id="game-filter" class="d-none" aria-hidden="true" tabindex="-1"></select>
+    
+      <div class="row g-3 align-items-end mt-1">
+        <div class="col-12 col-md-5 col-lg-4">
+          <label for="format-filter" class="form-label">Format</label>
+          <select id="format-filter" class="form-select">
+            <option value="">All formats</option>
+          </select>
+        </div>
+      </div>
+    
+      <div id="stats-status" class="small text-secondary mt-2" role="status"></div>
+    </section>
+    
     <section id="profile-card" class="public-profile p-4 p-md-5 mx-auto text-center"
              style="max-width: 700px;">
       <div id="profile-status" class="text-secondary" role="status">
@@ -122,23 +171,6 @@
     
       <div class="col-12 col-lg-6">
         <section class="profile-stat-card" aria-labelledby="player-stats-heading">
-          <section class="profile-stat-card mt-4" aria-label="Stats filters">
-            <div class="row g-3 align-items-end">
-              <div class="col-12 col-md-6">
-                <label for="game-filter" class="form-label">Game</label>
-                <select id="game-filter" class="form-select">
-                  <option value="">Loading games…</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-6">
-                <label for="format-filter" class="form-label">Format</label>
-                <select id="format-filter" class="form-select">
-                  <option value="">All formats</option>
-                </select>
-              </div>
-            </div>
-            <div id="stats-status" class="small text-secondary mt-2" role="status"></div>
-          </section>
           <h2 id="player-stats-heading" class="h5 mb-3">Player stats</h2>
           <div>Total points: <strong id="profile-total-points">—</strong></div>
           <div>Player rank: <strong id="profile-player-rank">—</strong></div>
@@ -157,7 +189,8 @@
     import { supabase } from "../supabase-client.js";
   
     const $ = (id) => document.getElementById(id);
-  
+    const gameTabs = $("game-tabs");
+    
     const status = $("profile-status");
     const content = $("profile-content");
     const avatar = $("profile-avatar");
@@ -251,6 +284,37 @@
         ...formats.map(format => new Option(format.name, format.id))
       );
       formatFilter.disabled = formats.length === 0;
+    }
+    function renderGameTabs() {
+      gameTabs.replaceChildren();
+    
+      for (const game of gameCatalog) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn game-tab";
+        button.textContent = game.name;
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-selected", String(game.id === gameFilter.value));
+    
+        button.classList.toggle("btn-info", game.id === gameFilter.value);
+        button.classList.toggle("btn-outline-info", game.id !== gameFilter.value);
+    
+        button.addEventListener("click", async () => {
+          gameFilter.value = game.id;
+          renderGameTabs();
+    
+          try {
+            await loadFormats(game.id);
+            formatFilter.value = "";
+            await loadStats();
+          } catch (error) {
+            console.error("Could not load selected game:", error);
+            setStatsError(`Could not load selected game: ${error.message}`);
+          }
+        });
+    
+        gameTabs.appendChild(button);
+      }
     }
     
     async function loadRank(gameId, formatId, points) {
@@ -430,11 +494,37 @@
           ...stat
         };
       });
-  
+      
       const best = [...rankedDecks].sort(
         (a, b) => b.points - a.points || b.uses - a.uses
       )[0];
-  
+      const bestDeckRecord = decksById.get(best.id);
+      
+      const artPair = document.createElement("div");
+      artPair.className = "commander-art-pair";
+      
+      const bestCommanders = [
+        bestDeckRecord?.commander_id &&
+          commandersById.get(bestDeckRecord.commander_id),
+        bestDeckRecord?.partner_commander_id &&
+          commandersById.get(bestDeckRecord.partner_commander_id)
+      ].filter(Boolean);
+      
+      if (bestCommanders.length === 1) {
+        artPair.classList.add("single");
+      }
+      
+      for (const commander of bestCommanders) {
+        const imageUrl = commander.art_crop_url || commander.image_url;
+        if (!imageUrl) continue;
+      
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = `${commander.name} card art`;
+        image.loading = "lazy";
+        artPair.appendChild(image);
+      }
+      
       const content = document.createElement("div");
       content.className = "top-deck-content d-flex flex-column justify-content-center";
   
@@ -454,7 +544,8 @@
       games.textContent = `${best.uses} completed games`;
   
       content.append(heading, commanderNames, points, games);
-      topPointsDeck.appendChild(content);
+      topPointsDeck.replaceChildren(artPair, content);
+
   
       const mostPlayed = [...rankedDecks]
         .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name))
@@ -647,7 +738,9 @@
         ) || gameCatalog[0];
         
         gameFilter.value = defaultGame.id;
+        renderGameTabs();
         await loadFormats(defaultGame.id);
+
         
         // Select the format associated with the player's highest score.
         // A null format_id means "All formats".
