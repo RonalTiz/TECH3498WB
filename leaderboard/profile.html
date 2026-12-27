@@ -357,6 +357,12 @@
   
     async function loadDeckStats(matchRows) {
       topPointsDeck.replaceChildren();
+      
+      const messageElement = document.createElement("div");
+      messageElement.className = "top-deck-content";
+      messageElement.textContent = message;
+      topPointsDeck.appendChild(messageElement);
+      
       topPlayedDecks.replaceChildren();
   
       if (!matchRows.length) {
@@ -612,7 +618,9 @@
         gameFilter.disabled = false;
         
         // Find the player's highest-scoring game/format row.
-        const { data: topScore, error: scoreError } = await supabase
+        let topScore = null;
+        
+        const { data: scoreData, error: scoreError } = await supabase
           .from("player_game_format_scores")
           .select("game_catalog_id, format_id, points, wins")
           .eq("player_id", playerId)
@@ -621,7 +629,14 @@
           .limit(1)
           .maybeSingle();
         
-        if (scoreError) throw scoreError;
+        if (scoreError) {
+          console.error("Could not determine highest-scoring game:", scoreError);
+          statsStatus.textContent =
+            `Could not load highest score; using the default game. ${scoreError.message}`;
+        } else {
+          topScore = scoreData;
+        }
+        
         
         let defaultGame;
         
@@ -671,18 +686,15 @@
         
         
       } catch (error) {
-        console.error("Could not initialize public profile:", error);
-      
-        if (!gameFilter.value) {
-          gameFilter.replaceChildren(new Option("Could not load games", ""));
-          gameFilter.disabled = true;
-        }
+        console.error("Could not initialize profile stats:", error);
       
         statsStatus.textContent =
-          error.message || "Could not load profile. Check Supabase access policies.";
-        status.textContent =
-          error.message || "Could not load profile. Check Supabase access policies.";
+          `Could not load game stats: ${error.message || error}`;
+      
+        gameFilter.disabled = true;
+        formatFilter.disabled = true;
       }
+      
       
     }
   
