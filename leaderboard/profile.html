@@ -26,9 +26,7 @@
   white-space: nowrap;
 }
 
-.public-profile {
-  margin-top: 0.5rem;
-}
+
 
 #game-tabs .game-tab {
   flex: 0 0 auto;
@@ -103,10 +101,8 @@
       display: flex;
       width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      background: var(--bg-subtle);
     }
+    
     .game-format-tube button {
       flex: 1 0 max-content;
       min-width: 0;
@@ -117,17 +113,17 @@
       border-right: 1px solid var(--border-color);
       white-space: nowrap;
     }
-
+    
     .game-format-tube button:last-child {
       border-right: 0;
     }
-
+    
     .game-format-tube button[aria-selected="true"] {
       color: #06121a;
       background: var(--cyber-cyan);
       font-weight: 700;
     }
-
+    
     .game-format-tube button:focus-visible {
       outline: 3px solid var(--cyber-cyan);
       outline-offset: -3px;
@@ -144,7 +140,7 @@
     }
     
     .public-profile {
-      margin-top: 130px;
+      margin-top: 0.5rem;
       color: var(--text-main);
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -168,7 +164,7 @@
   </nav>
 
   <main class="container pb-5">
-    <section class="profile-stat-card profile-controls" aria-label="Game and format">
+    <section class="profile-controls" aria-label="Game and format">
       <div id="game-format-tube" class="game-format-tube"
            role="tablist" aria-label="Choose a game and format">
         <span class="text-secondary px-3">Loading…</span>
@@ -411,7 +407,6 @@
   
       return query;
     }
-  
     async function loadMatchups(gameId, formatId) {
       const [asA, asB] = await Promise.all([
         fetchAll(() =>
@@ -426,74 +421,62 @@
         )
       ]);
     
-      // Combine format rows by opponent when "All formats" is selected.
-    const best = matchups[0];
-    const worst = matchups[matchups.length - 1];
+      const byOpponent = new Map();
     
-    const selected = best === worst
-      ? [{ label: "Best & worst", item: best }]
-      : [
-          { label: "Best", item: best },
-          { label: "Worst", item: worst }
-        ];
+      for (const row of [...asA, ...asB]) {
+        const isA = row.player_a_id === playerId;
+        const opponentId = isA ? row.player_b_id : row.player_a_id;
     
-    matchupsTableBody.replaceChildren();
+        const stat = byOpponent.get(opponentId) || {
+          opponentId,
+          wins: 0,
+          ties: 0,
+          games: 0
+        };
     
-    for (const { label, item } of selected) {
-      const opponent = playersById.get(item.opponentId);
-      const profile = opponent?.user_id
-        ? profilesById.get(opponent.user_id)
-        : null;
+        stat.wins += Number(isA ? row.player_a_wins : row.player_b_wins);
+        stat.ties += Number(row.drawn_games) +
+          Number(row.games_won_by_another_player);
+        stat.games += Number(row.games_played_together);
     
-      const avatarUrl = profile?.avatar_path
-        ? supabase.storage.from("avatars")
-            .getPublicUrl(profile.avatar_path).data.publicUrl
-        : defaultAvatar;
+        byOpponent.set(opponentId, stat);
+      }
     
-      const row = document.createElement("tr");
+      const matchups = [...byOpponent.values()]
+        .map(item => ({
+          ...item,
+          estimate: 100 * (item.wins + 0.5 * item.ties + 1) /
+            (item.games + 2)
+        }))
+        .sort((a, b) => b.estimate - a.estimate || b.games - a.games);
     
-      const opponentCell = document.createElement("td");
-      const opponentInfo = document.createElement("div");
-      opponentInfo.className = "d-flex align-items-center gap-2";
+      matchupsTableBody.replaceChildren();
     
-      const image = document.createElement("img");
-      image.className = "matchup-avatar";
-      image.src = avatarUrl;
-      image.alt = "";
-      image.onerror = () => {
-        image.onerror = null;
-        image.src = defaultAvatar;
-      };
+      if (!matchups.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 3;
+        cell.className = "text-secondary";
+        cell.textContent = "No shared completed matches.";
+        row.appendChild(cell);
+        matchupsTableBody.appendChild(row);
+        return;
+      }
     
-      const opponentName = document.createElement("span");
-      opponentName.textContent =
-        `${label}: ${opponent?.display_name || "Unknown player"}`;
-    
-      opponentInfo.append(image, opponentName);
-      opponentCell.appendChild(opponentInfo);
-    
-      const gamesCell = document.createElement("td");
-      gamesCell.className = "text-end";
-      gamesCell.textContent = String(item.games);
-    
-      const estimateCell = document.createElement("td");
-      estimateCell.className = "text-end matchup-estimate";
-      estimateCell.textContent = `${item.estimate.toFixed(1)}%`;
-    
-      row.append(opponentCell, gamesCell, estimateCell);
-      matchupsTableBody.appendChild(row);
-    }
-    
-    }
-    
+      const selected = matchups.length === 1
+        ? [{ label: "Best & worst", item: matchups[0] }]
+        : [
+            { label: "Best", item: matchups[0] },
+            { label: "Worst", item: matchups[matchups.length - 1] }
+          ];
     
       const players = await fetchByIds(
         "players",
         "id, display_name, user_id",
-        matchups.map(item => item.opponentId)
+        selected.map(entry => entry.item.opponentId)
       );
-    
       const playersById = new Map(players.map(person => [person.id, person]));
+    
       const userIds = [...new Set(
         players.map(person => person.user_id).filter(Boolean)
       )];
@@ -509,14 +492,12 @@
           );
           profilesById = new Map(profiles.map(profile => [profile.id, profile]));
         } catch (error) {
-          // Matchup rows should still display with the default avatar if profile
-          // images are private or unavailable to this visitor.
           console.warn("Could not load matchup avatars:", error);
         }
       }
     
-      for (const matchup of matchups) {
-        const opponent = playersById.get(matchup.opponentId);
+      for (const { label, item } of selected) {
+        const opponent = playersById.get(item.opponentId);
         const profile = opponent?.user_id
           ? profilesById.get(opponent.user_id)
           : null;
@@ -543,21 +524,23 @@
         };
     
         const opponentName = document.createElement("span");
-        opponentName.textContent = opponent?.display_name || "Unknown player";
+        opponentName.textContent =
+          `${label}: ${opponent?.display_name || "Unknown player"}`;
     
         opponentInfo.append(image, opponentName);
         opponentCell.appendChild(opponentInfo);
     
         const gamesCell = document.createElement("td");
         gamesCell.className = "text-end";
-        gamesCell.textContent = String(matchup.games);
+        gamesCell.textContent = String(item.games);
     
         const estimateCell = document.createElement("td");
         estimateCell.className = "text-end matchup-estimate";
-        estimateCell.textContent = `${matchup.estimate.toFixed(1)}%`;
+        estimateCell.textContent = `${item.estimate.toFixed(1)}%`;
     
         row.append(opponentCell, gamesCell, estimateCell);
-        matchupsTableBody.appendChild(row); 
+        matchupsTableBody.appendChild(row);
+      }
     }
     
     async function loadDeckStats(matchRows) {
