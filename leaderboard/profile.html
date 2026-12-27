@@ -240,7 +240,6 @@
     import { supabase } from "../supabase-client.js";
   
     const $ = (id) => document.getElementById(id);
-    const gameTabs = $("game-tabs");
     const gameFormatTube = $("game-format-tube");
     
     const status = $("profile-status");
@@ -384,8 +383,10 @@
         .eq("game_catalog_id", gameId)
         .gt("points", points);
   
-      if (formatId) query = query.eq("format_id", formatId);
-  
+      query = formatId
+      ? query.eq("format_id", formatId)
+      : query.is("format_id", null);
+
       const { count, error } = await query;
       if (error) throw error;
   
@@ -860,6 +861,12 @@
           .select("id, game_catalog_id, name");
         
         if (formatsError) throw formatsError;
+        formats = allFormats || [];
+        
+        formatFilter.replaceChildren(
+          new Option("No format", ""),
+          ...formats.map(format => new Option(format.name, format.id))
+        );
         
         const gamesById = new Map(gameCatalog.map(game => [game.id, game]));
         const formatsById = new Map((allFormats || []).map(format => [format.id, format]));
