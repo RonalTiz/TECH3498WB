@@ -252,7 +252,23 @@
       );
       formatFilter.disabled = formats.length === 0;
     }
-  
+    async function loadFormats(gameId) {
+      const { data, error } = await supabase
+        .from("game_formats")
+        .select("id, name, slug")
+        .eq("game_catalog_id", gameId)
+        .order("name");
+    
+      if (error) throw error;
+    
+      formats = data || [];
+      formatFilter.replaceChildren(
+        new Option("All formats", ""),
+        ...formats.map(format => new Option(format.name, format.id))
+      );
+      formatFilter.disabled = formats.length === 0;
+    }
+    
     async function loadRank(gameId, formatId, points) {
       let query = supabase.from("player_game_format_scores")
         .select("player_id", { count: "exact", head: true })
@@ -528,10 +544,9 @@
             : " · All formats");
       } catch (error) {
         console.error("Could not load profile stats:", error);
-        setStatsError(
-          "Could not load stats. Check that the profile views and public read policies are available."
-        );
+        setStatsError(`Could not load stats: ${error.message}`);
       }
+      
     }
   
     async function initialize() {
@@ -601,6 +616,7 @@
         
         if (!gameCatalog.length) {
           gameFilter.replaceChildren(new Option("No games configured", ""));
+          gameFilter.disabled = true;
           statsStatus.textContent = "No game catalog entries were returned.";
           return;
         }
@@ -610,8 +626,64 @@
         );
         gameFilter.disabled = false;
         
-  
-        formatFilter.addEventListener("change", loadStats);
+        // Find the player's highest-scoring game/format row.
+        const { data: topScore, error: scoreError } = await supabase
+          .from("player_game_format_scores")
+          .select("game_catalog_id, format_id, points, wins")
+          .eq("player_id", playerId)
+          .order("points", { ascending: false })
+          .order("wins", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        
+        if (scoreError) throw scoreError;
+        
+        let defaultGame;
+        
+        if (topScore) {
+          defaultGame = gameCatalog.find(
+            game => game.id === topScore.game_catalog_id
+          );
+        }
+        
+        // If the player has no completed-game score yet, default to Magic,
+        // or the first catalog entry if Magic isn't configured.
+        defaultGame ||= gameCatalog.find(
+          game => game.slug === "magic-the-gathering"
+        ) || gameCatalog[0];
+        
+        gameFilter.value = defaultGame.id;
+        await loadFormats(defaultGame.id);
+        
+        // Select the format associated with the player's highest score.
+        // A null format_id means "All formats".
+        if (
+          topScore?.game_catalog_id === defaultGame.id &&
+          topScore.format_id &&
+          formats.some(format => format.id === topScore.format_id)
+        ) {
+          formatFilter.value = topScore.format_id;
+        } else {
+          formatFilter.value = "";
+        }
+        
+        await loadStats();
+        
+        gameFilter.addEventListener("change", async () => {
+          try {
+            await loadFormats(gameFilter.value);
+            formatFilter.value = "";
+            await loadStats();
+          } catch (error) {
+            console.error("Could not load selected game:", error);
+            setStatsError(`Could not load selected game: ${error.message}`);
+          }
+        });
+        
+        formatFilter.addEventListener("change", () => {
+          loadStats();
+        });
+        
       } catch (error) {
         console.error("Could not initialize public profile:", error);
       
