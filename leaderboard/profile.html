@@ -99,7 +99,40 @@
       height: 100%;
       object-fit: cover;
     }
-    
+    .game-format-tube {
+      display: flex;
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      background: var(--bg-subtle);
+    }
+    .game-format-tube button {
+      flex: 1 0 max-content;
+      min-width: 0;
+      padding: 0.7rem 1rem;
+      color: var(--text-main);
+      background: transparent;
+      border: 0;
+      border-right: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .game-format-tube button:last-child {
+      border-right: 0;
+    }
+
+    .game-format-tube button[aria-selected="true"] {
+      color: #06121a;
+      background: var(--cyber-cyan);
+      font-weight: 700;
+    }
+
+    .game-format-tube button:focus-visible {
+      outline: 3px solid var(--cyber-cyan);
+      outline-offset: -3px;
+    }
+
     .commander-art-pair.single img {
       width: 100%;
     }
@@ -136,23 +169,18 @@
 
   <main class="container pb-5">
     <section class="profile-stat-card profile-controls" aria-label="Game and format">
-      <div id="game-tabs" class="d-flex gap-2 overflow-auto pb-2"
-           role="tablist" aria-label="Choose a game"></div>
-    
-      <!-- Kept in sync with the tabs for the existing stats code. -->
-      <select id="game-filter" class="d-none" aria-hidden="true" tabindex="-1"></select>
-    
-      <div class="row g-3 align-items-end mt-1">
-        <div class="col-12 col-md-5 col-lg-4">
-          <label for="format-filter" class="form-label">Format</label>
-          <select id="format-filter" class="form-select">
-            <option value="">All formats</option>
-          </select>
-        </div>
+      <div id="game-format-tube" class="game-format-tube"
+           role="tablist" aria-label="Choose a game and format">
+        <span class="text-secondary px-3">Loading…</span>
       </div>
+    
+      <!-- Existing stats code uses these values. They’re controlled by the tube. -->
+      <select id="game-filter" class="d-none" aria-hidden="true" tabindex="-1"></select>
+      <select id="format-filter" class="d-none" aria-hidden="true" tabindex="-1"></select>
     
       <div id="stats-status" class="small text-secondary mt-2" role="status"></div>
     </section>
+    
     
     <section id="profile-card" class="public-profile p-4 p-md-5 mx-auto text-center"
              style="max-width: 700px;">
@@ -217,6 +245,7 @@
   
     const $ = (id) => document.getElementById(id);
     const gameTabs = $("game-tabs");
+    const gameFormatTube = $("game-format-tube");
     
     const status = $("profile-status");
     const content = $("profile-content");
@@ -298,8 +327,10 @@
         .select(columns)
         .eq("game_catalog_id", gameId);
   
-      if (formatId) query = query.eq("format_id", formatId);
-  
+      query = formatId
+        ? query.eq("format_id", formatId)
+        : query.is("format_id", null);
+      
       return query;
     }
   
@@ -396,48 +427,65 @@
       ]);
     
       // Combine format rows by opponent when "All formats" is selected.
-      const byOpponent = new Map();
+    const best = matchups[0];
+    const worst = matchups[matchups.length - 1];
     
-      for (const row of [...asA, ...asB]) {
-        const isA = row.player_a_id === playerId;
-        const opponentId = isA ? row.player_b_id : row.player_a_id;
+    const selected = best === worst
+      ? [{ label: "Best & worst", item: best }]
+      : [
+          { label: "Best", item: best },
+          { label: "Worst", item: worst }
+        ];
     
-        const stat = byOpponent.get(opponentId) || {
-          opponentId,
-          wins: 0,
-          ties: 0,
-          games: 0
-        };
+    matchupsTableBody.replaceChildren();
     
-        stat.wins += Number(isA ? row.player_a_wins : row.player_b_wins);
-        stat.ties += Number(row.drawn_games) +
-          Number(row.games_won_by_another_player);
-        stat.games += Number(row.games_played_together);
+    for (const { label, item } of selected) {
+      const opponent = playersById.get(item.opponentId);
+      const profile = opponent?.user_id
+        ? profilesById.get(opponent.user_id)
+        : null;
     
-        byOpponent.set(opponentId, stat);
-      }
+      const avatarUrl = profile?.avatar_path
+        ? supabase.storage.from("avatars")
+            .getPublicUrl(profile.avatar_path).data.publicUrl
+        : defaultAvatar;
     
-      const matchups = [...byOpponent.values()]
-        .map(item => ({
-          ...item,
-          // Smoothed historical head-to-head estimate.
-          estimate: 100 * (item.wins + 0.5 * item.ties + 1) /
-            (item.games + 2)
-        }))
-        .sort((a, b) => b.estimate - a.estimate || b.games - a.games);
+      const row = document.createElement("tr");
     
-      matchupsTableBody.replaceChildren();
+      const opponentCell = document.createElement("td");
+      const opponentInfo = document.createElement("div");
+      opponentInfo.className = "d-flex align-items-center gap-2";
     
-      if (!matchups.length) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-        cell.colSpan = 3;
-        cell.className = "text-secondary";
-        cell.textContent = "No shared completed matches.";
-        row.appendChild(cell);
-        matchupsTableBody.appendChild(row);
-        return;
-      }
+      const image = document.createElement("img");
+      image.className = "matchup-avatar";
+      image.src = avatarUrl;
+      image.alt = "";
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = defaultAvatar;
+      };
+    
+      const opponentName = document.createElement("span");
+      opponentName.textContent =
+        `${label}: ${opponent?.display_name || "Unknown player"}`;
+    
+      opponentInfo.append(image, opponentName);
+      opponentCell.appendChild(opponentInfo);
+    
+      const gamesCell = document.createElement("td");
+      gamesCell.className = "text-end";
+      gamesCell.textContent = String(item.games);
+    
+      const estimateCell = document.createElement("td");
+      estimateCell.className = "text-end matchup-estimate";
+      estimateCell.textContent = `${item.estimate.toFixed(1)}%`;
+    
+      row.append(opponentCell, gamesCell, estimateCell);
+      matchupsTableBody.appendChild(row);
+    }
+    
+    }
+    
     
       const players = await fetchByIds(
         "players",
@@ -509,8 +557,7 @@
         estimateCell.textContent = `${matchup.estimate.toFixed(1)}%`;
     
         row.append(opponentCell, gamesCell, estimateCell);
-        matchupsTableBody.appendChild(row);
-      }
+        matchupsTableBody.appendChild(row); 
     }
     
     async function loadDeckStats(matchRows) {
@@ -817,39 +864,56 @@
         }
         
         
-        let defaultGame;
+        const scoreRows = await fetchAll(() =>
+          supabase.from("player_game_format_scores")
+            .select("game_catalog_id, format_id, points, wins")
+            .eq("player_id", playerId)
+            .order("points", { ascending: false })
+            .order("wins", { ascending: false })
+        );
         
-        if (topScore) {
-          defaultGame = gameCatalog.find(
-            game => game.id === topScore.game_catalog_id
-          );
+        const { data: allFormats, error: formatsError } = await supabase
+          .from("game_formats")
+          .select("id, game_catalog_id, name");
+        
+        if (formatsError) throw formatsError;
+        
+        const gamesById = new Map(gameCatalog.map(game => [game.id, game]));
+        const formatsById = new Map((allFormats || []).map(format => [format.id, format]));
+        
+        const options = scoreRows.map(row => {
+          const game = gamesById.get(row.game_catalog_id);
+          const format = row.format_id ? formatsById.get(row.format_id) : null;
+        
+          return {
+            key: `${row.game_catalog_id}:${row.format_id || "no-format"}`,
+            gameId: row.game_catalog_id,
+            formatId: row.format_id,
+            points: Number(row.points),
+            wins: Number(row.wins),
+            label: format ? `${game?.name || "Game"} · ${format.name}` : (game?.name || "Game")
+          };
+        }).filter(option => gamesById.has(option.gameId));
+        
+        if (!options.length) {
+          gameFormatTube.replaceChildren();
+          const message = document.createElement("span");
+          message.className = "text-secondary px-3 py-2";
+          message.textContent = "No completed game/format stats yet.";
+          gameFormatTube.appendChild(message);
+          statsStatus.textContent = "Record a completed match to show player stats.";
+          return;
         }
         
-        // If the player has no completed-game score yet, default to Magic,
-        // or the first catalog entry if Magic isn't configured.
-        defaultGame ||= gameCatalog.find(
-          game => game.slug === "magic-the-gathering"
-        ) || gameCatalog[0];
+        // scoreRows are ordered by points, then wins, so the first option is the
+        // player's highest-scoring game/format.
+        const defaultOption = options[0];
         
-        gameFilter.value = defaultGame.id;
-        renderGameTabs();
-        await loadFormats(defaultGame.id);
-
-        
-        // Select the format associated with the player's highest score.
-        // A null format_id means "All formats".
-        if (
-          topScore?.game_catalog_id === defaultGame.id &&
-          topScore.format_id &&
-          formats.some(format => format.id === topScore.format_id)
-        ) {
-          formatFilter.value = topScore.format_id;
-        } else {
-          formatFilter.value = "";
-        }
+        gameFilter.value = defaultOption.gameId;
+        formatFilter.value = defaultOption.formatId || "";
+        renderGameFormatTube(options, defaultOption.key);
         
         await loadStats();
-        
         gameFilter.addEventListener("change", async () => {
           try {
             await loadFormats(gameFilter.value);
@@ -878,7 +942,35 @@
       
       
     }
-  
+    function renderGameFormatTube(options, selectedKey) {
+      gameFormatTube.replaceChildren();
+    
+      if (!options.length) {
+        const message = document.createElement("span");
+        message.className = "text-secondary px-3 py-2";
+        message.textContent = "No completed game/format stats yet.";
+        gameFormatTube.appendChild(message);
+        return;
+      }
+    
+      for (const option of options) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-selected", String(option.key === selectedKey));
+        button.textContent = option.label;
+    
+        button.addEventListener("click", async () => {
+          gameFilter.value = option.gameId;
+          formatFilter.value = option.formatId || "";
+          renderGameFormatTube(options, option.key);
+          await loadStats();
+        });
+    
+        gameFormatTube.appendChild(button);
+      }
+    }
+    
     initialize();
   </script>
   
