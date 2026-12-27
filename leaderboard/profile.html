@@ -10,11 +10,24 @@
   <script src="../theme.js"></script>
   <style>
     .profile-controls {
-  margin-top: 90px;
+  margin-top: 72px;
+}
+.matchup-avatar {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+}
+
+.matchup-estimate {
+  font-size: 1.35rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .public-profile {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 #game-tabs .game-tab {
@@ -175,8 +188,22 @@
           <div>Total points: <strong id="profile-total-points">—</strong></div>
           <div>Player rank: <strong id="profile-player-rank">—</strong></div>
           <div>Wins–Losses–Draws: <strong id="profile-wld">—</strong></div>
-          <div>Best matchup: <strong id="best-matchup">—</strong></div>
-          <div>Worst matchup: <strong id="worst-matchup">—</strong></div>
+          <section class="mt-4" aria-labelledby="matchups-heading">
+            <h3 id="matchups-heading" class="h6 mb-2">Matchups</h3>
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Opponent</th>
+                    <th scope="col" class="text-end">Shared games</th>
+                    <th scope="col" class="text-end">Estimate</th>
+                  </tr>
+                </thead>
+                <tbody id="matchups-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+          
         </section>
       </div>
     </div>
@@ -205,8 +232,7 @@
     const totalPoints = $("profile-total-points");
     const playerRank = $("profile-player-rank");
     const wld = $("profile-wld");
-    const bestMatchup = $("best-matchup");
-    const worstMatchup = $("worst-matchup");
+    const matchupsTableBody = $("matchups-table-body");
     const deckPointsSection = $("deck-points-section");
     const deckUsageSection = $("deck-usage-section");
   
@@ -253,8 +279,16 @@
       totalPoints.textContent = "—";
       playerRank.textContent = "—";
       wld.textContent = "—";
-      bestMatchup.textContent = "—";
-      worstMatchup.textContent = "—";
+      matchupsTableBody.replaceChildren();
+      
+      const errorRow = document.createElement("tr");
+      const errorCell = document.createElement("td");
+      errorCell.colSpan = 3;
+      errorCell.className = "text-secondary";
+      errorCell.textContent = message;
+      errorRow.appendChild(errorCell);
+      matchupsTableBody.appendChild(errorRow);
+      
       topPointsDeck.querySelector(".top-deck-content").textContent = message;
       topPlayedDecks.replaceChildren();
     }
@@ -351,74 +385,134 @@
       const [asA, asB] = await Promise.all([
         fetchAll(() =>
           getScopedMatchupQuery("player_a_id", gameId, formatId)
-            .order("player_a_id").order("player_b_id")
+            .order("player_a_id")
+            .order("player_b_id")
         ),
         fetchAll(() =>
           getScopedMatchupQuery("player_b_id", gameId, formatId)
-            .order("player_a_id").order("player_b_id")
+            .order("player_a_id")
+            .order("player_b_id")
         )
       ]);
-  
-      // When "All formats" is selected, combine each opponent's results across
-      // formats and apply smoothing once to the combined record.
+    
+      // Combine format rows by opponent when "All formats" is selected.
       const byOpponent = new Map();
-  
+    
       for (const row of [...asA, ...asB]) {
         const isA = row.player_a_id === playerId;
         const opponentId = isA ? row.player_b_id : row.player_a_id;
-  
+    
         const stat = byOpponent.get(opponentId) || {
           opponentId,
           wins: 0,
-          losses: 0,
           ties: 0,
           games: 0
         };
-  
+    
         stat.wins += Number(isA ? row.player_a_wins : row.player_b_wins);
-        stat.losses += Number(isA ? row.player_b_wins : row.player_a_wins);
         stat.ties += Number(row.drawn_games) +
           Number(row.games_won_by_another_player);
         stat.games += Number(row.games_played_together);
+    
         byOpponent.set(opponentId, stat);
       }
-  
-      const matchups = [...byOpponent.values()].map(item => ({
-        ...item,
-        estimate: 100 * (item.wins + 0.5 * item.ties + 1) / (item.games + 2)
-      }));
-  
+    
+      const matchups = [...byOpponent.values()]
+        .map(item => ({
+          ...item,
+          // Smoothed historical head-to-head estimate.
+          estimate: 100 * (item.wins + 0.5 * item.ties + 1) /
+            (item.games + 2)
+        }))
+        .sort((a, b) => b.estimate - a.estimate || b.games - a.games);
+    
+      matchupsTableBody.replaceChildren();
+    
       if (!matchups.length) {
-        bestMatchup.textContent = "No shared completed matches";
-        worstMatchup.textContent = "No shared completed matches";
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 3;
+        cell.className = "text-secondary";
+        cell.textContent = "No shared completed matches.";
+        row.appendChild(cell);
+        matchupsTableBody.appendChild(row);
         return;
       }
-  
+    
       const players = await fetchByIds(
         "players",
-        "id, display_name",
+        "id, display_name, user_id",
         matchups.map(item => item.opponentId)
       );
+    
       const playersById = new Map(players.map(person => [person.id, person]));
-  
-      const present = item => {
-        const opponent = playersById.get(item.opponentId);
-        const opponentName = opponent?.display_name || "Unknown player";
-        return `${opponentName} — ${item.estimate.toFixed(1)}% estimate, ` +
-          `${item.games} shared games`;
-      };
-  
-      const best = [...matchups].sort(
-        (a, b) => b.estimate - a.estimate || b.games - a.games
-      )[0];
-      const worst = [...matchups].sort(
-        (a, b) => a.estimate - b.estimate || b.games - a.games
-      )[0];
-  
-      bestMatchup.textContent = present(best);
-      worstMatchup.textContent = present(worst);
+      const userIds = [...new Set(
+        players.map(person => person.user_id).filter(Boolean)
+      )];
+    
+      let profilesById = new Map();
+    
+      if (userIds.length) {
+        try {
+          const profiles = await fetchByIds(
+            "profiles",
+            "id, avatar_path",
+            userIds
+          );
+          profilesById = new Map(profiles.map(profile => [profile.id, profile]));
+        } catch (error) {
+          // Matchup rows should still display with the default avatar if profile
+          // images are private or unavailable to this visitor.
+          console.warn("Could not load matchup avatars:", error);
+        }
+      }
+    
+      for (const matchup of matchups) {
+        const opponent = playersById.get(matchup.opponentId);
+        const profile = opponent?.user_id
+          ? profilesById.get(opponent.user_id)
+          : null;
+    
+        const avatarUrl = profile?.avatar_path
+          ? supabase.storage.from("avatars")
+              .getPublicUrl(profile.avatar_path).data.publicUrl
+          : defaultAvatar;
+    
+        const row = document.createElement("tr");
+    
+        const opponentCell = document.createElement("td");
+        const opponentInfo = document.createElement("div");
+        opponentInfo.className = "d-flex align-items-center gap-2";
+    
+        const image = document.createElement("img");
+        image.className = "matchup-avatar";
+        image.src = avatarUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.onerror = () => {
+          image.onerror = null;
+          image.src = defaultAvatar;
+        };
+    
+        const opponentName = document.createElement("span");
+        opponentName.textContent = opponent?.display_name || "Unknown player";
+    
+        opponentInfo.append(image, opponentName);
+        opponentCell.appendChild(opponentInfo);
+    
+        const gamesCell = document.createElement("td");
+        gamesCell.className = "text-end";
+        gamesCell.textContent = String(matchup.games);
+    
+        const estimateCell = document.createElement("td");
+        estimateCell.className = "text-end matchup-estimate";
+        estimateCell.textContent = `${matchup.estimate.toFixed(1)}%`;
+    
+        row.append(opponentCell, gamesCell, estimateCell);
+        matchupsTableBody.appendChild(row);
+      }
     }
-  
+    
     async function loadDeckStats(matchRows) {
       topPointsDeck.replaceChildren();
       topPlayedDecks.replaceChildren();
