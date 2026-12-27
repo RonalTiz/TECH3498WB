@@ -104,7 +104,7 @@
       </div>
     </section>
     <div class="row g-3 mt-4 text-start">
-      <div class="col-12">
+      <div class="col-12" id="deck-points-section">
         <section class="profile-stat-card" aria-labelledby="top-points-heading">
           <h2 id="top-points-heading" class="h5 mb-3">Top deck by points</h2>
           <article id="top-points-deck" class="commander-card">
@@ -113,7 +113,7 @@
         </section>
       </div>
     
-      <div class="col-12 col-lg-6">
+      <div class="col-12 col-lg-6" id="deck-usage-section">
         <section class="profile-stat-card" aria-labelledby="top-played-heading">
           <h2 id="top-played-heading" class="h5 mb-3">Most played decks</h2>
           <ol id="top-played-decks" class="list-group list-group-numbered"></ol>
@@ -122,10 +122,29 @@
     
       <div class="col-12 col-lg-6">
         <section class="profile-stat-card" aria-labelledby="player-stats-heading">
+          <section class="profile-stat-card mt-4" aria-label="Stats filters">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-6">
+                <label for="game-filter" class="form-label">Game</label>
+                <select id="game-filter" class="form-select">
+                  <option value="">Loading games…</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="format-filter" class="form-label">Format</label>
+                <select id="format-filter" class="form-select">
+                  <option value="">All formats</option>
+                </select>
+              </div>
+            </div>
+            <div id="stats-status" class="small text-secondary mt-2" role="status"></div>
+          </section>
           <h2 id="player-stats-heading" class="h5 mb-3">Player stats</h2>
           <div>Total points: <strong id="profile-total-points">—</strong></div>
           <div>Player rank: <strong id="profile-player-rank">—</strong></div>
           <div>Wins–Losses–Draws: <strong id="profile-wld">—</strong></div>
+          <div>Best matchup: <strong id="best-matchup">—</strong></div>
+          <div>Worst matchup: <strong id="worst-matchup">—</strong></div>
         </section>
       </div>
     </div>
@@ -137,19 +156,34 @@
   <script type="module">
     import { supabase } from "../supabase-client.js";
   
-    const status = document.getElementById("profile-status");
-    const content = document.getElementById("profile-content");
-    const avatar = document.getElementById("profile-avatar");
-    const name = document.getElementById("profile-name");
-    const description = document.getElementById("profile-description");
-    const topPointsDeck = document.getElementById("top-points-deck");
-    const topPlayedDecks = document.getElementById("top-played-decks");
-    const totalPoints = document.getElementById("profile-total-points");
-    const playerRank = document.getElementById("profile-player-rank");
-    const wld = document.getElementById("profile-wld");
+    const $ = (id) => document.getElementById(id);
+  
+    const status = $("profile-status");
+    const content = $("profile-content");
+    const avatar = $("profile-avatar");
+    const name = $("profile-name");
+    const description = $("profile-description");
+    const gameFilter = $("game-filter");
+    const formatFilter = $("format-filter");
+    const statsStatus = $("stats-status");
+  
+    const topPointsDeck = $("top-points-deck");
+    const topPlayedDecks = $("top-played-decks");
+    const totalPoints = $("profile-total-points");
+    const playerRank = $("profile-player-rank");
+    const wld = $("profile-wld");
+    const bestMatchup = $("best-matchup");
+    const worstMatchup = $("worst-matchup");
+    const deckPointsSection = $("deck-points-section");
+    const deckUsageSection = $("deck-usage-section");
+  
     const defaultAvatar =
       "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23162032'/%3E%3Ctext x='64' y='82' text-anchor='middle' font-size='64' fill='%230dcaf0'%3E%3F%3C/text%3E%3C/svg%3E";
-    
+  
+    let playerId = null;
+    let gameCatalog = [];
+    let formats = [];
+  
     async function fetchAll(makeQuery) {
       const rows = [];
       const pageSize = 1000;
@@ -166,144 +200,222 @@
   
     async function fetchByIds(table, columns, ids) {
       const rows = [];
+  
       for (let i = 0; i < ids.length; i += 100) {
+        const batchIds = ids.slice(i, i + 100);
         const batch = await fetchAll(() =>
-          supabase.from(table).select(columns).in("id", ids.slice(i, i + 100))
+          supabase.from(table)
+            .select(columns)
+            .in("id", batchIds)
+            .order("id")
         );
         rows.push(...batch);
       }
+  
       return rows;
     }
   
-    function showStatsError(message) {
-      topPointsDeck.textContent = message;
-      topPlayedDecks.replaceChildren();
+    function setStatsError(message) {
+      statsStatus.textContent = message;
       totalPoints.textContent = "—";
       playerRank.textContent = "—";
       wld.textContent = "—";
+      bestMatchup.textContent = "—";
+      worstMatchup.textContent = "—";
+      topPointsDeck.querySelector(".top-deck-content").textContent = message;
+      topPlayedDecks.replaceChildren();
     }
   
-    async function loadPlayerStats(userId) {
-      const { data: player, error: playerError } = await supabase
-        .from("players")
-        .select("id, player_score")
-        .eq("user_id", userId)
-        .limit(1)
-        .maybeSingle();
+    function scopedQuery(viewName, columns, gameId, formatId) {
+      let query = supabase.from(viewName)
+        .select(columns)
+        .eq("game_catalog_id", gameId);
   
-      if (playerError) throw playerError;
+      if (formatId) query = query.eq("format_id", formatId);
   
-      if (!player) {
-        showStatsError("No game player is linked to this account.");
-        return;
-      }
+      return query;
+    }
   
-      const { count, error: rankError } = await supabase
-        .from("players")
-        .select("id", { count: "exact", head: true })
-        .gt("player_score", player.player_score);
+    async function loadFormats(gameId) {
+      const { data, error } = await supabase
+        .from("game_formats")
+        .select("id, game_catalog_id, name, slug")
+        .eq("game_catalog_id", gameId)
+        .order("name");
   
-      if (rankError) throw rankError;
-      playerRank.textContent = `#${(count || 0) + 1}`;
+      if (error) throw error;
   
-      const ownRows = await fetchAll(() =>
-        supabase.from("game_players")
-          .select("game_id, deck_id")
-          .eq("player_id", player.id)
-          .order("game_id")
+      formats = data || [];
+      formatFilter.replaceChildren(
+        new Option("All formats", ""),
+        ...formats.map(format => new Option(format.name, format.id))
       );
+      formatFilter.disabled = formats.length === 0;
+    }
   
-      const gameIds = [...new Set(ownRows.map(row => row.game_id))];
-      if (!gameIds.length) {
-        totalPoints.textContent = "0";
-        wld.textContent = "0–0–0";
-        topPointsDeck.textContent = "No completed games yet.";
-        topPlayedDecks.replaceChildren();
+    async function loadRank(gameId, formatId, points) {
+      let query = supabase.from("player_game_format_scores")
+        .select("player_id", { count: "exact", head: true })
+        .eq("game_catalog_id", gameId)
+        .gt("points", points);
+  
+      if (formatId) query = query.eq("format_id", formatId);
+  
+      const { count, error } = await query;
+      if (error) throw error;
+  
+      // Competition rank: tied scores share a rank.
+      playerRank.textContent = `#${(count || 0) + 1}`;
+    }
+  
+    function getScopedMatchupQuery(playerColumn, gameId, formatId) {
+      let query = supabase.from("head_to_head_estimates")
+        .select(
+          "game_catalog_id, format_id, player_a_id, player_b_id, " +
+          "player_a_wins, player_b_wins, drawn_games, " +
+          "games_won_by_another_player, games_played_together"
+        )
+        .eq("game_catalog_id", gameId)
+        .eq(playerColumn, playerId);
+  
+      if (formatId) query = query.eq("format_id", formatId);
+  
+      return query;
+    }
+  
+    async function loadMatchups(gameId, formatId) {
+      const [asA, asB] = await Promise.all([
+        fetchAll(() =>
+          getScopedMatchupQuery("player_a_id", gameId, formatId)
+            .order("player_a_id").order("player_b_id")
+        ),
+        fetchAll(() =>
+          getScopedMatchupQuery("player_b_id", gameId, formatId)
+            .order("player_a_id").order("player_b_id")
+        )
+      ]);
+  
+      // When "All formats" is selected, combine each opponent's results across
+      // formats and apply smoothing once to the combined record.
+      const byOpponent = new Map();
+  
+      for (const row of [...asA, ...asB]) {
+        const isA = row.player_a_id === playerId;
+        const opponentId = isA ? row.player_b_id : row.player_a_id;
+  
+        const stat = byOpponent.get(opponentId) || {
+          opponentId,
+          wins: 0,
+          losses: 0,
+          ties: 0,
+          games: 0
+        };
+  
+        stat.wins += Number(isA ? row.player_a_wins : row.player_b_wins);
+        stat.losses += Number(isA ? row.player_b_wins : row.player_a_wins);
+        stat.ties += Number(row.drawn_games) +
+          Number(row.games_won_by_another_player);
+        stat.games += Number(row.games_played_together);
+        byOpponent.set(opponentId, stat);
+      }
+  
+      const matchups = [...byOpponent.values()].map(item => ({
+        ...item,
+        estimate: 100 * (item.wins + 0.5 * item.ties + 1) / (item.games + 2)
+      }));
+  
+      if (!matchups.length) {
+        bestMatchup.textContent = "No shared completed matches";
+        worstMatchup.textContent = "No shared completed matches";
         return;
       }
   
-      const games = [];
-      const allParticipants = [];
+      const players = await fetchByIds(
+        "players",
+        "id, display_name",
+        matchups.map(item => item.opponentId)
+      );
+      const playersById = new Map(players.map(person => [person.id, person]));
+  
+      const present = item => {
+        const opponent = playersById.get(item.opponentId);
+        const opponentName = opponent?.display_name || "Unknown player";
+        return `${opponentName} — ${item.estimate.toFixed(1)}% estimate, ` +
+          `${item.games} shared games`;
+      };
+  
+      const best = [...matchups].sort(
+        (a, b) => b.estimate - a.estimate || b.games - a.games
+      )[0];
+      const worst = [...matchups].sort(
+        (a, b) => a.estimate - b.estimate || b.games - a.games
+      )[0];
+  
+      bestMatchup.textContent = present(best);
+      worstMatchup.textContent = present(worst);
+    }
+  
+    async function loadDeckStats(matchRows) {
+      topPointsDeck.replaceChildren();
+      topPlayedDecks.replaceChildren();
+  
+      if (!matchRows.length) {
+        topPointsDeck.textContent = "No completed matches in this selection.";
+        return;
+      }
+  
+      const gameIds = [...new Set(matchRows.map(row => row.game_id))];
+      const ownRows = [];
   
       for (let i = 0; i < gameIds.length; i += 100) {
-        const ids = gameIds.slice(i, i + 100);
+        const { data, error } = await supabase.from("game_players")
+          .select("game_id, deck_id")
+          .eq("player_id", playerId)
+          .in("game_id", gameIds.slice(i, i + 100));
   
-        const [gameBatch, participantBatch] = await Promise.all([
-          fetchAll(() => supabase.from("games")
-            .select("id, result, winner_player_id")
-            .in("id", ids)),
-          fetchAll(() => supabase.from("game_players")
-            .select("game_id, player_id, deck_id")
-            .in("game_id", ids))
-        ]);
-  
-        games.push(...gameBatch);
-        allParticipants.push(...participantBatch);
+        if (error) throw error;
+        ownRows.push(...(data || []));
       }
   
-      const gamesById = new Map(games.map(game => [game.id, game]));
-      const playersPerGame = new Map();
-      for (const row of allParticipants) {
-        playersPerGame.set(
-          row.game_id,
-          (playersPerGame.get(row.game_id) || 0) + 1
-        );
-      }
-  
+      const matchByGame = new Map(matchRows.map(row => [row.game_id, row]));
       const deckIds = [...new Set(ownRows.map(row => row.deck_id).filter(Boolean))];
+  
+      if (!deckIds.length) {
+        topPointsDeck.textContent = "No deck usage recorded.";
+        return;
+      }
+  
       const decks = await fetchByIds(
         "decks",
         "id, name, commander_id, partner_commander_id",
         deckIds
       );
-  
-      const commanderIds = [...new Set(
-        decks.flatMap(deck => [deck.commander_id, deck.partner_commander_id])
-          .filter(Boolean)
-      )];
       const commanders = await fetchByIds(
         "commanders",
         "id, name, image_url, art_crop_url",
-        commanderIds
+        [...new Set(
+          decks.flatMap(deck => [deck.commander_id, deck.partner_commander_id])
+            .filter(Boolean)
+        )]
       );
-      
-      const commandersById = new Map(commanders.map(item => [item.id, item]));
-      const decksById = new Map(decks.map(deck => [deck.id, deck]));
   
-      const deckStats = new Map();
-      let wins = 0;
-      let losses = 0;
-      let draws = 0;
-      let points = 0;
+      const decksById = new Map(decks.map(deck => [deck.id, deck]));
+      const commandersById = new Map(commanders.map(card => [card.id, card]));
+      const stats = new Map();
   
       for (const row of ownRows) {
-        const game = gamesById.get(row.game_id);
-        if (!game || !["win", "draw"].includes(game.result)) continue;
-  
-        let earned = 0;
-        if (game.result === "draw") {
-          draws++;
-          earned = 1;
-        } else if (game.winner_player_id === player.id) {
-          wins++;
-          earned = 1 + (playersPerGame.get(game.id) || 1);
-        } else {
-          losses++;
-        }
-  
-        points += earned;
-  
         if (!row.deck_id) continue;
-        const stat = deckStats.get(row.deck_id) || { uses: 0, points: 0 };
-        stat.uses++;
-        stat.points += earned;
-        deckStats.set(row.deck_id, stat);
+  
+        const match = matchByGame.get(row.game_id);
+        if (!match) continue;
+  
+        const item = stats.get(row.deck_id) || { uses: 0, points: 0 };
+        item.uses += 1;
+        item.points += Number(match.points);
+        stats.set(row.deck_id, item);
       }
   
-      totalPoints.textContent = points.toFixed(2);
-      wld.textContent = `${wins}–${losses}–${draws}`;
-  
-      const rankedDecks = [...deckStats.entries()].map(([deckId, stat]) => {
+      const rankedDecks = [...stats.entries()].map(([deckId, stat]) => {
         const deck = decksById.get(deckId);
         const commanderNames = [
           deck?.commander_id && commandersById.get(deck.commander_id)?.name,
@@ -317,127 +429,199 @@
           commanders: commanderNames.join(" / "),
           ...stat
         };
-        
       });
   
-      const bestDeck = [...rankedDecks].sort(
+      const best = [...rankedDecks].sort(
         (a, b) => b.points - a.points || b.uses - a.uses
       )[0];
   
-      topPointsDeck.replaceChildren();
-      
-      if (!bestDeck) {
-        topPointsDeck.innerHTML =
-          '<div class="top-deck-content">No deck stats available.</div>';
-      } else {
-        const deck = decksById.get(bestDeck.id);
-        
-      
-        const artPair = document.createElement("div");
-        artPair.className = "commander-art-pair";
-      
-        const deckCommanders = [
-          deck?.commander_id && commandersById.get(deck.commander_id),
-          deck?.partner_commander_id && commandersById.get(deck.partner_commander_id)
-        ].filter(Boolean);
-      
-        if (deckCommanders.length === 1) artPair.classList.add("single");
-      
-        for (const commander of deckCommanders) {
-          const imageUrl = commander.art_crop_url || commander.image_url;
-          if (!imageUrl) continue;
-      
-          const image = document.createElement("img");
-          image.src = imageUrl;
-          image.alt = `${commander.name} card art`;
-          image.loading = "lazy";
-          artPair.appendChild(image);
-        }
-      
-        const details = document.createElement("div");
-        details.className = "top-deck-content d-flex flex-column justify-content-center";
-      
-        const title = document.createElement("h3");
-        title.className = "h4 fw-bold";
-        title.textContent = bestDeck.name;
-      
-        const commanderNames = document.createElement("p");
-        commanderNames.className = "mb-2";
-        commanderNames.textContent = bestDeck.commanders || "Commander unavailable";
-      
-        const pointsText = document.createElement("strong");
-        pointsText.textContent = `Average Pts: ${bestDeck.points.toFixed(2)}`;
-        const uses = document.createElement("div");
-        uses.className = "small";
-        uses.textContent = `${bestDeck.uses} games played`;
-      
-        details.append(title, commanderNames, pointsText, uses);
-        topPointsDeck.append(artPair, details);
-      }
-      topPlayedDecks.replaceChildren();
-      
+      const content = document.createElement("div");
+      content.className = "top-deck-content d-flex flex-column justify-content-center";
+  
+      const heading = document.createElement("h3");
+      heading.className = "h4 fw-bold";
+      heading.textContent = best.name;
+  
+      const commanderNames = document.createElement("p");
+      commanderNames.className = "mb-2";
+      commanderNames.textContent = best.commanders || "Commander unavailable";
+  
+      const points = document.createElement("strong");
+      points.textContent = `Total points: ${best.points}`;
+  
+      const games = document.createElement("div");
+      games.className = "small";
+      games.textContent = `${best.uses} completed games`;
+  
+      content.append(heading, commanderNames, points, games);
+      topPointsDeck.appendChild(content);
+  
       const mostPlayed = [...rankedDecks]
         .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name))
         .slice(0, 3);
-      
-      if (!mostPlayed.length) {
+  
+      for (const deck of mostPlayed) {
         const item = document.createElement("li");
         item.className = "list-group-item";
-        item.textContent = "No deck usage recorded.";
+        item.textContent =
+          `${deck.name}${deck.commanders ? ` — ${deck.commanders}` : ""}: ` +
+          `${deck.uses} games, ${deck.points} points`;
         topPlayedDecks.appendChild(item);
-      } else {
-        mostPlayed.forEach(deck => {
-          const item = document.createElement("li");
-          item.className = "list-group-item";
-          item.textContent =
-            `${deck.name}${deck.commanders ? ` — ${deck.commanders}` : ""}: ` +
-            `${deck.uses} games, ${deck.points.toFixed(2)} points`;
-          topPlayedDecks.appendChild(item);
-        });
       }
-      
+    }
+  
+    async function loadStats() {
+      const gameId = gameFilter.value;
+      const formatId = formatFilter.value || null;
+  
+      if (!gameId) {
+        setStatsError("No game is available to show.");
+        return;
+      }
+  
+      statsStatus.textContent = "Loading stats…";
+  
+      try {
+        const selectedGame = gameCatalog.find(game => game.id === gameId);
+        const isMagic = selectedGame?.slug === "magic-the-gathering";
+  
+        deckPointsSection.classList.toggle("d-none", !isMagic);
+        deckUsageSection.classList.toggle("d-none", !isMagic);
+  
+        const matchRows = await fetchAll(() =>
+          scopedQuery(
+            "player_game_format_match_scores",
+            "game_id, played_at, game_catalog_id, format_id, player_id, " +
+            "participant_count, player_outcome, points",
+            gameId,
+            formatId
+          )
+            .eq("player_id", playerId)
+            .order("played_at", { ascending: false })
+            .order("game_id", { ascending: false })
+        );
+  
+        const wins = matchRows.filter(row => row.player_outcome === "win").length;
+        const losses = matchRows.filter(row => row.player_outcome === "loss").length;
+        const draws = matchRows.filter(row => row.player_outcome === "draw").length;
+        const points = matchRows.reduce((sum, row) => sum + Number(row.points), 0);
+  
+        totalPoints.textContent = String(points);
+        wld.textContent = `${wins}–${losses}–${draws}`;
+  
+        if (matchRows.length) {
+          await loadRank(gameId, formatId, points);
+        } else {
+          playerRank.textContent = "—";
+        }
+  
+        await loadMatchups(gameId, formatId);
+  
+        if (isMagic) {
+          await loadDeckStats(matchRows);
+        }
+  
+        statsStatus.textContent =
+          `${selectedGame.name}` +
+          (formatId
+            ? ` · ${formats.find(format => format.id === formatId)?.name || "Format"}`
+            : " · All formats");
+      } catch (error) {
+        console.error("Could not load profile stats:", error);
+        setStatsError(
+          "Could not load stats. Check that the profile views and public read policies are available."
+        );
+      }
     }
   
     async function initialize() {
       const userId = new URLSearchParams(location.search).get("id");
+  
       if (!userId || !/^[0-9a-f-]{36}$/i.test(userId)) {
         status.textContent = "Invalid profile link.";
         return;
       }
   
       try {
-        const { data, error } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("display_name, description, avatar_path")
           .eq("id", userId)
           .maybeSingle();
   
-        if (error) throw error;
-        if (!data) {
+        if (profileError) throw profileError;
+        if (!profile) {
           status.textContent = "Profile not found or unavailable.";
           return;
         }
   
-        name.textContent = data.display_name || "Unnamed user";
-        description.textContent = data.description || "No profile description yet.";
+        name.textContent = profile.display_name || "Unnamed user";
+        description.textContent =
+          profile.description || "No profile description yet.";
         avatar.alt = `${name.textContent}'s profile picture`;
-        avatar.src = data.avatar_path
-          ? supabase.storage.from("avatars").getPublicUrl(data.avatar_path).data.publicUrl
+        avatar.src = profile.avatar_path
+          ? supabase.storage.from("avatars")
+              .getPublicUrl(profile.avatar_path).data.publicUrl
           : defaultAvatar;
-        
+  
+        const { data: linkedPlayers, error: playerError } = await supabase
+          .from("players")
+          .select("id")
+          .eq("user_id", userId)
+          .limit(2);
+  
+        if (playerError) throw playerError;
+        if (!linkedPlayers?.length) {
+          throw new Error("No game player is linked to this account.");
+        }
+        if (linkedPlayers.length > 1) {
+          throw new Error("More than one game player is linked to this account.");
+        }
+        playerId = linkedPlayers[0].id;
+  
+        const { data: games, error: gamesError } = await supabase
+          .from("game_catalog")
+          .select("id, name, slug")
+          .order("name");
+  
+        if (gamesError) throw gamesError;
+        gameCatalog = games || [];
+  
+        if (!gameCatalog.length) {
+          throw new Error("No games are configured in the game catalog.");
+        }
+  
+        gameFilter.replaceChildren(
+          ...gameCatalog.map(game => new Option(game.name, game.id))
+        );
+  
+        const defaultGame =
+          gameCatalog.find(game => game.slug === "magic-the-gathering") ||
+          gameCatalog[0];
+        gameFilter.value = defaultGame.id;
+  
+        await loadFormats(defaultGame.id);
   
         status.classList.add("d-none");
         content.classList.remove("d-none");
   
-        try {
-          await loadPlayerStats(userId);
-        } catch (error) {
-          console.error("Could not load public profile stats:", error);
-          showStatsError("Could not load game stats. Check public read access policies.");
-        }
+        await loadStats();
+  
+        gameFilter.addEventListener("change", async () => {
+          try {
+            await loadFormats(gameFilter.value);
+            await loadStats();
+          } catch (error) {
+            console.error(error);
+            setStatsError("Could not load the selected game's formats.");
+          }
+        });
+  
+        formatFilter.addEventListener("change", loadStats);
       } catch (error) {
-        console.error("Could not load public profile:", error);
-        status.textContent = "Could not load profile. Check Supabase configuration and RLS policies.";
+        console.error("Could not initialize public profile:", error);
+        status.textContent =
+          error.message || "Could not load profile. Check Supabase access policies.";
       }
     }
   
