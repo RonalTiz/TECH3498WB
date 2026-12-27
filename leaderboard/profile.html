@@ -563,7 +563,13 @@
           ? supabase.storage.from("avatars")
               .getPublicUrl(profile.avatar_path).data.publicUrl
           : defaultAvatar;
-  
+        status.classList.add("d-none");
+        content.classList.remove("d-none");
+        
+        gameFilter.disabled = true;
+        gameFilter.replaceChildren(new Option("Loading games…", ""));
+        statsStatus.textContent = "";
+        
         const { data: linkedPlayers, error: playerError } = await supabase
           .from("players")
           .select("id")
@@ -583,46 +589,43 @@
           .from("game_catalog")
           .select("id, name, slug")
           .order("name");
-  
-        if (gamesError) throw gamesError;
-        gameCatalog = games || [];
-  
-        if (!gameCatalog.length) {
-          throw new Error("No games are configured in the game catalog.");
+        
+        if (gamesError) {
+          console.error("Could not load game catalog:", gamesError);
+          gameFilter.replaceChildren(new Option("Could not load games", ""));
+          statsStatus.textContent = `Game catalog error: ${gamesError.message}`;
+          return;
         }
-  
+        
+        gameCatalog = games || [];
+        
+        if (!gameCatalog.length) {
+          gameFilter.replaceChildren(new Option("No games configured", ""));
+          statsStatus.textContent = "No game catalog entries were returned.";
+          return;
+        }
+        
         gameFilter.replaceChildren(
           ...gameCatalog.map(game => new Option(game.name, game.id))
         );
-  
-        const defaultGame =
-          gameCatalog.find(game => game.slug === "magic-the-gathering") ||
-          gameCatalog[0];
-        gameFilter.value = defaultGame.id;
-  
-        await loadFormats(defaultGame.id);
-  
-        status.classList.add("d-none");
-        content.classList.remove("d-none");
-  
-        await loadStats();
-  
-        gameFilter.addEventListener("change", async () => {
-          try {
-            await loadFormats(gameFilter.value);
-            await loadStats();
-          } catch (error) {
-            console.error(error);
-            setStatsError("Could not load the selected game's formats.");
-          }
-        });
+        gameFilter.disabled = false;
+        
   
         formatFilter.addEventListener("change", loadStats);
       } catch (error) {
         console.error("Could not initialize public profile:", error);
+      
+        if (!gameFilter.value) {
+          gameFilter.replaceChildren(new Option("Could not load games", ""));
+          gameFilter.disabled = true;
+        }
+      
+        statsStatus.textContent =
+          error.message || "Could not load profile. Check Supabase access policies.";
         status.textContent =
           error.message || "Could not load profile. Check Supabase access policies.";
       }
+      
     }
   
     initialize();
