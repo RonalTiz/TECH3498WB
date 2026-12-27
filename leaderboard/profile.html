@@ -239,22 +239,6 @@
     async function loadFormats(gameId) {
       const { data, error } = await supabase
         .from("game_formats")
-        .select("id, game_catalog_id, name, slug")
-        .eq("game_catalog_id", gameId)
-        .order("name");
-  
-      if (error) throw error;
-  
-      formats = data || [];
-      formatFilter.replaceChildren(
-        new Option("All formats", ""),
-        ...formats.map(format => new Option(format.name, format.id))
-      );
-      formatFilter.disabled = formats.length === 0;
-    }
-    async function loadFormats(gameId) {
-      const { data, error } = await supabase
-        .from("game_formats")
         .select("id, name, slug")
         .eq("game_catalog_id", gameId)
         .order("name");
@@ -547,6 +531,7 @@
         setStatsError(`Could not load stats: ${error.message}`);
       }
       
+      
     }
   
     async function initialize() {
@@ -683,6 +668,7 @@
         formatFilter.addEventListener("change", () => {
           loadStats();
         });
+        
         
       } catch (error) {
         console.error("Could not initialize public profile:", error);
