@@ -357,12 +357,6 @@
   
     async function loadDeckStats(matchRows) {
       topPointsDeck.replaceChildren();
-      
-      const messageElement = document.createElement("div");
-      messageElement.className = "top-deck-content";
-      messageElement.textContent = message;
-      topPointsDeck.appendChild(messageElement);
-      
       topPlayedDecks.replaceChildren();
   
       if (!matchRows.length) {
